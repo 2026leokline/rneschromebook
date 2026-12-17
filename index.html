@@ -110,6 +110,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .device-card.st-critical{--card-color:#dc2626;background:rgba(220,38,38,.16);border-color:#dc2626;animation:critPulse 1.6s ease-in-out infinite}
 .device-card.st-unknown{--card-color:#64748b;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.4)}
 @keyframes critPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.0)}50%{box-shadow:0 0 14px 2px rgba(220,38,38,.55)}}
+.dc-flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.flag-badge{font-size:.62rem;font-weight:900;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,.2);color:#fbbf24}.flag-stale{background:rgba(100,116,139,.35);color:#cbd5e1}.flag-night{background:rgba(129,140,248,.25);color:#c7d2fe}
 .section-title{font-size:1.05rem;font-weight:900;margin:26px 0 4px}
 .section-sub{font-size:.76rem;color:var(--text-muted);line-height:1.6}
 .patrol-card{background:linear-gradient(180deg,rgba(245,158,11,.06),var(--surface));border:1px solid rgba(245,158,11,.3);border-radius:14px;padding:18px;margin-top:14px}
@@ -141,10 +142,10 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div class="flex items-center gap-3">
         <div class="logo-icon">📱</div>
         <div>
-          <div style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
+          <div id="app-title" style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
-            <span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
           </div>
         </div>
       </div>
@@ -187,7 +188,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div style="font-size:.78rem;color:var(--text-muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">各車與單位概覽</div>
       <div class="summary-grid" id="summary-grid"></div>
       <div class="section-title">✨ 今日巡檢任務</div>
-      <div class="section-sub">🔧 今天要去檢查的設備：本週閒置的設備都在這裡，確認充電與開機狀況後打勾。勾選會存在這台電腦，換日自動重置。</div>
+      <div class="section-sub" id="patrol-sub">🔧 今天要去檢查的設備：本週閒置、低電量、失聯或夜間未充飽的設備都在這裡（教師機只顯示、不列入巡檢），確認充電與開機狀況後打勾。勾選會存在這台電腦，換日自動重置。</div>
       <div class="patrol-card">
         <div class="patrol-tools">
           <span id="patrol-progress" style="font-weight:800"></span>
@@ -322,8 +323,57 @@ const DEFAULT_RULES = {
 "五丁老師": ["G04"],
 "資訊組": ["B01","B02","B19","A06","D09","D10","D27","D29","C24","AR39","AR40","AR41","AR42","SO01","SO04","SO05"]
 };
-const GROUP_ORDER = ["三年級","三年級第二車","四年級","潛能班","四年甲班","五年級第一車","五年級第二車","六年級第一車(甲乙)","六年級第二車(丙丁)","iPad 六年級第一車(E)","iPad 六年級第二車(F)","iPad 導師機","iPad 其他","五甲老師","五乙老師","五丙老師","五丁老師","五年級導師","資訊組","未知歸類"];
-let RULES = {}, allDevices = [], groupData = {};
+/* ===== 設定（config.json 可覆蓋；改 config.json 推上 GitHub 即自動套用） ===== */
+let CONFIG = {
+  "school": {"shortName":"日南國小","fullName":"大甲區日南國民小學","team":"資訊組"},
+  "thresholds": {"low":50,"critical":20,"nightFull":80,"staleHours":72},
+  "night": {"start":"00:00","end":"07:30"},
+  "utcOffsetHours": 8,
+  "historyDays": 14,
+  "carts": [
+    {"prefix":"E","label":"E班","kind":"student"},
+    {"prefix":"F","label":"F班","kind":"student"},
+    {"prefix":"G","label":"G班~for五年級導師","kind":"teacher"}
+  ],
+  "otherLabel": "其他"
+};
+function cfgLow(){ return (CONFIG.thresholds && CONFIG.thresholds.low != null) ? CONFIG.thresholds.low : 50; }
+function cfgCritical(){ return (CONFIG.thresholds && CONFIG.thresholds.critical != null) ? CONFIG.thresholds.critical : 20; }
+function cfgNightFull(){ return (CONFIG.thresholds && CONFIG.thresholds.nightFull != null) ? CONFIG.thresholds.nightFull : 80; }
+function cfgStaleHours(){ return (CONFIG.thresholds && CONFIG.thresholds.staleHours != null) ? CONFIG.thresholds.staleHours : 72; }
+function cartLabels(){ return (CONFIG.carts || []).map(function(c){ return c.label; }); }
+function ipadOtherLabel(){ return 'iPad ' + (CONFIG.otherLabel || '其他'); }
+function rebuildGroupOrder(){
+  GROUP_ORDER = ["三年級","三年級第二車","四年級","潛能班","四年甲班","五年級第一車","五年級第二車","六年級第一車(甲乙)","六年級第二車(丙丁)"]
+    .concat(cartLabels()).concat([ipadOtherLabel(),"五甲老師","五乙老師","五丙老師","五丁老師","五年級導師","資訊組","未知歸類"]);
+}
+function applyConfig(){
+  rebuildGroupOrder();
+  var sc = CONFIG.school || {};
+  var title = (sc.shortName || '日南國小') + ' 設備分析助手';
+  var el = document.getElementById('app-title'); if(el) el.textContent = title;
+  var teamEl = document.getElementById('school-team');
+  if(teamEl) teamEl.textContent = (sc.fullName ? sc.fullName + '・' : '') + (sc.team || '');
+  document.title = title + ' 2026' + (sc.team ? '｜' + sc.team : '');
+}
+function loadExternalConfig(){
+  if(typeof fetch !== 'function') return;
+  fetch('config.json', {cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('no config');
+    return r.json();
+  }).then(function(ext){
+    if(!ext || typeof ext !== 'object') return;
+    ['school','thresholds','night'].forEach(function(k){
+      if(ext[k] && typeof ext[k] === 'object') CONFIG[k] = Object.assign({}, CONFIG[k], ext[k]);
+    });
+    ['utcOffsetHours','historyDays','otherLabel'].forEach(function(k){ if(ext[k] != null) CONFIG[k] = ext[k]; });
+    if(Array.isArray(ext.carts) && ext.carts.length) CONFIG.carts = ext.carts;
+    applyConfig();
+    if(lastRawData) analyzeData(lastRawData);
+  }).catch(function(){ /* 無 config.json 或本機開啟時用內嵌預設，不報錯 */ });
+}
+let GROUP_ORDER = []; rebuildGroupOrder();
+let RULES = {}, allDevices = [], groupData = {}, lastRawData = null;
 let barChart, doughnutChart, rateChart;
 let detailSearch = '', detailStatus = 'all', detailGroup = 'all';
 
@@ -332,7 +382,7 @@ try {
 const saved = localStorage.getItem('ninan_v2026_rules_v4');
 RULES = saved? JSON.parse(saved): deepClone(DEFAULT_RULES);
 } catch(e){ RULES = deepClone(DEFAULT_RULES);}
-updateHeader(); renderRules(); calcWeek();
+applyConfig(); loadExternalConfig(); updateHeader(); renderRules(); calcWeek();
 const dz = document.getElementById('drop-zone');
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-active');});
 dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
@@ -473,12 +523,12 @@ if(isNaN(n)) return null;
 const pct = (n > 0 && n <= 1) ? n * 100 : n;
 return Math.max(0, Math.min(100, Math.round(pct)));
 }
-function batteryColor(b){ return b >= 50 ? '#10b981' : (b >= 20 ? '#f59e0b' : '#ef4444'); }
+function batteryColor(b){ return b >= cfgLow() ? '#10b981' : (b >= cfgCritical() ? '#f59e0b' : '#ef4444'); }
 function batteryHtml(d){
 if(d.battery === null || d.battery === undefined) return '';
 const c = batteryColor(d.battery);
 return '<div class="dc-batt"><div class="dc-batt-track"><div class="dc-batt-fill" style="width:' + d.battery + '%;background:' + c + '"></div></div>' +
-'<div class="dc-batt-txt" style="color:' + c + '">🔋 ' + d.battery + '%' + (d.battery < 20 ? ' 危險' : (d.battery < 50 ? ' 偏低' : '')) + '</div></div>';
+'<div class="dc-batt-txt" style="color:' + c + '">🔋 ' + d.battery + '%' + (d.battery < cfgCritical() ? ' 危險' : (d.battery < cfgLow() ? ' 偏低' : '')) + '</div></div>';
 }
 function getLastDate(row){
 const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update'];
@@ -487,11 +537,16 @@ return dates.length? new Date(Math.max.apply(null, dates)): null;
 }
 function classifyDevice(id){
 if(/^iPad-/i.test(id)){
-const fc2 = id.charAt(5).toUpperCase();
-if(fc2 === 'E') return 'iPad 六年級第一車(E)';
-if(fc2 === 'F') return 'iPad 六年級第二車(F)';
-if(fc2 === 'G') return 'iPad 導師機';
-return 'iPad 其他';
+const rest = id.slice(5).toUpperCase();
+const carts = CONFIG.carts || [];
+for(const cart of carts){
+const pre = String(cart.prefix || '').toUpperCase();
+if(pre && rest.indexOf(pre) === 0){
+const next = rest.charAt(pre.length);
+if(next === '' || /[0-9\-_]/.test(next)) return cart.label;
+}
+}
+return ipadOtherLabel();
 }
 for(const entry of Object.entries(RULES)){
 if(entry[1].includes(id)) return entry[0];
@@ -510,7 +565,48 @@ if(fc === 'F') return '六年級第二車(丙丁)';
 if(fc === 'G') return '五年級導師';
 return '未知歸類';
 }
+function cartKindForGroup(group){
+const cart = (CONFIG.carts || []).find(function(c){ return c.label === group; });
+return cart ? cart.kind : null;
+}
+function isTeacherDevice(d){ return cartKindForGroup(d.group) === 'teacher'; }
+function hoursSince(date){
+if(!date) return null;
+return (Date.now() - date.getTime()) / 3600000;
+}
+function isStale(d){
+const h = hoursSince(d.lastDate);
+return h !== null && h > cfgStaleHours();
+}
+function parseHHMM(v){
+const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/);
+return m ? (parseInt(m[1],10) * 60 + parseInt(m[2],10)) : null;
+}
+function isNightTime(date){
+if(!date) return false;
+const start = parseHHMM(CONFIG.night && CONFIG.night.start);
+const end = parseHHMM(CONFIG.night && CONFIG.night.end);
+if(start === null || end === null || start === end) return false;
+const offset = (CONFIG.utcOffsetHours != null ? CONFIG.utcOffsetHours : 8) * 60;
+const mins = ((date.getUTCHours() * 60 + date.getUTCMinutes() + offset) % 1440 + 1440) % 1440;
+return start < end ? (mins >= start && mins < end) : (mins >= start || mins < end);
+}
+function isNightNotFull(d){
+return d.battery !== null && d.battery !== undefined && d.battery < cfgNightFull() && isNightTime(d.lastDate);
+}
+function isLowBattery(d){ return d.battery !== null && d.battery !== undefined && d.battery < cfgLow(); }
+function needsPatrol(d){
+if(isTeacherDevice(d)) return false;
+return !d.isPass || isLowBattery(d) || isStale(d) || isNightNotFull(d);
+}
+function flagBadgesHtml(d){
+let h = '';
+if(isStale(d)) h += '<span class="flag-badge flag-stale">📴 失聯</span>';
+if(isNightNotFull(d)) h += '<span class="flag-badge flag-night">夜 未充飽</span>';
+return h ? '<div class="dc-flags">' + h + '</div>' : '';
+}
 function analyzeData(data){
+lastRawData = data;
 const r = weekRange(), mon = r.mon, fri = r.fri;
 allDevices = []; groupData = {};
 GROUP_ORDER.forEach(g => groupData[g] = {ok:[], idle:[]});
@@ -614,9 +710,13 @@ var legend = [
 ['#ef4444','逾 2 週',counts.bad],['#dc2626','逾 1 個月',counts.critical],
 ['#64748b','無紀錄',counts.unknown]
 ];
-var lowBatt = allDevices.filter(function(d){ return d.battery !== null && d.battery !== undefined && d.battery < 50; }).length;
+var lowBatt = allDevices.filter(isLowBattery).length;
+var staleCount = allDevices.filter(isStale).length;
+var nightCount = allDevices.filter(isNightNotFull).length;
 var hasBatt = allDevices.some(function(d){ return d.battery !== null && d.battery !== undefined; });
-if(hasBatt) legend.push(['#f59e0b','🔋 低電量(<50%)',lowBatt]);
+if(hasBatt) legend.push(['#f59e0b','🔋 低電量(<' + cfgLow() + '%)',lowBatt]);
+legend.push(['#64748b','📴 失聯(>' + cfgStaleHours() + '小時)',staleCount]);
+if(hasBatt) legend.push(['#818cf8','夜 夜間未充飽(<' + cfgNightFull() + '%)',nightCount]);
 document.getElementById('legend-row').innerHTML = legend.map(function(L){
 return '<span class="legend-item"><span class="legend-dot" style="background:' + L[0] + '"></span>' + L[1] + ' <b>' + L[2] + '</b></span>';
 }).join('');
@@ -633,10 +733,10 @@ var cards = devs.map(function(d){
 var st = statusInfo(d);
 var idx = allDevices.indexOf(d);
 return '<button type="button" class="device-card st-' + st.key + '" onclick="openDeviceModal(' + idx + ')" title="' + d.id + '・' + st.label + '">' +
-(st.corner ? '<span class="dc-corner">' + st.corner + '</span>' : '') +
+((st.corner || isNightNotFull(d)) ? '<span class="dc-corner">' + (st.corner || '夜') + '</span>' : '') +
 '<div class="dc-id">' + d.id + '</div>' +
 '<div class="dc-status">' + st.label + '</div>' +
-'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + batteryHtml(d) + '</button>';
+'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + flagBadgesHtml(d) + batteryHtml(d) + '</button>';
 }).join('');
 sec.innerHTML =
 '<div class="cart-head"><span class="cart-title">🛒 ' + g + '</span>' +
@@ -656,8 +756,11 @@ document.getElementById('dm-body').innerHTML =
 '歸類單位：<b style="color:var(--text)">' + d.group + '</b><br>' +
 '最後活動：<b style="color:var(--text)">' + (d.lastDate ? d.lastDate.toLocaleString('zh-TW') : '無紀錄') + '</b><br>' +
 '距今：<b style="color:var(--text)">' + whenText(d) + '</b><br>' +
-'本週狀態：<b style="color:var(--text)">' + (d.isPass ? '活躍（本週有使用）' : '閒置（本週未使用，列入今日巡檢）') + '</b>' +
-(d.battery !== null && d.battery !== undefined ? '<br>電量：<b style="color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%' + (d.battery < 20 ? '（危險，請立即充電）' : (d.battery < 50 ? '（偏低，列入今日巡檢）' : '')) + '</b>' : '');
+'本週狀態：<b style="color:var(--text)">' + (d.isPass ? '活躍（本週有使用）' : '閒置（本週未使用）') + '</b>' +
+(isTeacherDevice(d) ? '<br>巡檢：<b style="color:var(--text)">教師機，只顯示、不列入巡檢</b>' : (needsPatrol(d) ? '<br>巡檢：<b style="color:#fbbf24">列入今日巡檢</b>' : '')) +
+(isStale(d) ? '<br>失聯：<b style="color:#fbbf24">📴 超過 ' + cfgStaleHours() + ' 小時未回報</b>' : '') +
+(isNightNotFull(d) ? '<br>夜間充電：<b style="color:#c7d2fe">夜 夜間回報電量未達 ' + cfgNightFull() + '%，可能沒充飽</b>' : '') +
+(d.battery !== null && d.battery !== undefined ? '<br>電量：<b style="color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%' + (d.battery < cfgCritical() ? '（危險，請立即充電）' : (d.battery < cfgLow() ? '（偏低）' : '')) + '</b>' : '');
 document.getElementById('device-modal').classList.add('open');
 }
 function closeDeviceModal(){ document.getElementById('device-modal').classList.remove('open'); }
@@ -681,11 +784,13 @@ var st = patrolState(); st.hide = hide; savePatrol(st); renderPatrol();
 }
 function renderPatrol(){
 var st = patrolState();
-var idle = allDevices.filter(function(d){ return !d.isPass || (d.battery !== null && d.battery !== undefined && d.battery < 50); });
+var idle = allDevices.filter(needsPatrol);
 var sevRank = {critical:0, bad:1, unknown:2, warn:3};
 function patrolRank(d){
 if(!d.isPass) return sevRank[statusInfo(d).key];
-return (d.battery !== null && d.battery !== undefined && d.battery < 20) ? 1 : 3;
+if(d.battery !== null && d.battery !== undefined && d.battery < cfgCritical()) return 1;
+if(isStale(d)) return 2;
+return 3;
 }
 idle.sort(function(a,b){
 var ra = patrolRank(a), rb = patrolRank(b);
@@ -694,7 +799,7 @@ return (daysAgo(b.lastDate) || 9999) - (daysAgo(a.lastDate) || 9999);
 });
 var doneCount = idle.filter(function(d){ return st.checked[d.id]; }).length;
 document.getElementById('patrol-progress').textContent =
-idle.length ? ('已檢查 ' + doneCount + ' / ' + idle.length + ' 台' + (doneCount === idle.length ? ' 🎉 全部檢查完成！' : '')) : '🎉 本週全部活躍且無低電量，沒有要巡檢的設備';
+idle.length ? ('已檢查 ' + doneCount + ' / ' + idle.length + ' 台' + (doneCount === idle.length ? ' 🎉 全部檢查完成！' : '')) : '🎉 沒有要巡檢的設備（教師機不列入巡檢）';
 document.getElementById('patrol-hide').checked = !!st.hide;
 var list = document.getElementById('patrol-list');
 if(!idle.length){ list.innerHTML = ''; return; }
@@ -706,7 +811,9 @@ return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
 '<span class="pr-id">' + d.id + '</span>' +
 '<span class="pr-group">' + d.group + '</span>' +
 '<span class="sev-badge sev-' + info.key + '">' + info.label + '</span>' +
-(d.battery !== null && d.battery !== undefined && d.battery < 50 ? '<span class="sev-badge ' + (d.battery < 20 ? 'sev-batt-crit' : 'sev-batt-low') + '">🔋 電量 ' + d.battery + '%' + (d.battery < 20 ? ' 危險' : ' 偏低') + '</span>' : '') +
+(isLowBattery(d) ? '<span class="sev-badge ' + (d.battery < cfgCritical() ? 'sev-batt-crit' : 'sev-batt-low') + '">🔋 電量 ' + d.battery + '%' + (d.battery < cfgCritical() ? ' 危險' : ' 偏低') + '</span>' : '') +
+(isStale(d) ? '<span class="sev-badge sev-unknown">📴 失聯 &gt;' + cfgStaleHours() + '小時</span>' : '') +
+(isNightNotFull(d) ? '<span class="sev-badge" style="background:rgba(129,140,248,.25);color:#c7d2fe">夜 未充飽</span>' : '') +
 '<span class="pr-when">' + whenText(d) + (d.lastDate ? '<br>' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</span></label>';
 }).join('') || '<div style="font-size:.8rem;color:var(--text-muted);padding:8px 2px">已檢查的都隱藏了，取消勾選「隱藏已檢查」可看全部。</div>';
 }
@@ -767,7 +874,9 @@ tr.innerHTML =
 '<td style="font-size:.78rem">' + (d.lastDate? d.lastDate.toLocaleString('zh-TW'): '<span style="color:var(--text-muted)">無紀錄</span>') + '</td>' +
 '<td style="text-align:center"><span class="badge ' + (d.isPass? 'badge-green': 'badge-red') + '">' +
 (d.isPass? '🟢 活躍': '🔴 閒置') + '</span>' +
-(d.battery !== null && d.battery !== undefined ? '<br><span style="font-size:.7rem;font-weight:800;color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%</span>' : '') + '</td>';
+(d.battery !== null && d.battery !== undefined ? '<br><span style="font-size:.7rem;font-weight:800;color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%</span>' : '') +
+(isStale(d) ? '<br><span style="font-size:.7rem;font-weight:800;color:#cbd5e1">📴 失聯</span>' : '') +
+(isNightNotFull(d) ? '<br><span style="font-size:.7rem;font-weight:800;color:#c7d2fe">夜 未充飽</span>' : '') + '</td>';
 tbody.appendChild(tr);
 });
 });
@@ -823,7 +932,7 @@ function generateReport(mon, fri){
 const total = allDevices.length;
 const ok = allDevices.filter(d => d.isPass).length;
 const pct = total? Math.round(ok / total * 100): 0;
-let r = '\n';
+let r = '【' + ((CONFIG.school && CONFIG.school.shortName) || '日南國小') + '設備使用週報】\n';
 r += '報告日期：' + new Date().toLocaleDateString('zh-TW') + '\n';
 r += '檢查週期：' + mon.toLocaleDateString('zh-TW') + ' (一) ～ ' + fri.toLocaleDateString('zh-TW') + ' (五)\n';
 r += '─'.repeat(52) + '\n\n📊 整體統計\n';
@@ -841,10 +950,20 @@ r += '⚠️ ' + g + '（' + t + ' 台）— 閒置 ' + d.idle.length + ' 台\n'
 r += ' 閒置設備：' + d.idle.slice().sort().join('、') + '\n';
 }
 });
-const lowBattList = allDevices.filter(d => d.battery !== null && d.battery !== undefined && d.battery < 50);
+const lowBattList = allDevices.filter(isLowBattery);
 if(lowBattList.length){
-r += '\n🔋 低電量設備（<50%，共 ' + lowBattList.length + ' 台）\n';
+r += '\n🔋 低電量設備（<' + cfgLow() + '%，共 ' + lowBattList.length + ' 台）\n';
 r += ' ' + lowBattList.slice().sort((a,b) => a.battery - b.battery).map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
+}
+const staleList = allDevices.filter(isStale);
+if(staleList.length){
+r += '\n📴 失聯設備（超過 ' + cfgStaleHours() + ' 小時未回報，共 ' + staleList.length + ' 台）\n';
+r += ' ' + staleList.map(d => d.id).join('、') + '\n';
+}
+const nightList = allDevices.filter(isNightNotFull);
+if(nightList.length){
+r += '\n夜 夜間未充飽（夜間回報電量 <' + cfgNightFull() + '%，共 ' + nightList.length + ' 台）\n';
+r += ' ' + nightList.map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
 }
 document.getElementById('report-ta').value = r;
 }

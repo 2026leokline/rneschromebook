@@ -1,0 +1,27 @@
+{
+  "_說明": "其他學校要改成自己的版本，只要改這個檔。改完推上 GitHub 就會自動套用。",
+  "school": {
+    "shortName": "日南國小",
+    "fullName": "大甲區日南國民小學",
+    "team": "資訊組"
+  },
+  "thresholds": {
+    "low": 50,
+    "critical": 20,
+    "nightFull": 80,
+    "staleHours": 72
+  },
+  "night": {
+    "start": "00:00",
+    "end": "07:30"
+  },
+  "utcOffsetHours": 8,
+  "historyDays": 14,
+  "_carts說明": "依 Jamf「使用者名稱」或「裝置名稱」裡的代號分車。prefix 要出現在名稱開頭或前後有 - _，例如 STU3-12、SMES-STU3-12；最後一段數字會當成車上的格號。kind：student 會列入待檢查與推播，teacher 只顯示。",
+  "carts": [
+    { "prefix": "E", "label": "E班", "kind": "student" },
+    { "prefix": "F", "label": "F班", "kind": "student" },
+    { "prefix": "G", "label": "G班~for五年級導師", "kind": "teacher" }
+  ],
+  "otherLabel": "其他"
+}
