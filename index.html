@@ -97,6 +97,12 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .device-card .dc-id{font-family:'JetBrains Mono',monospace;font-weight:900;font-size:1rem;line-height:1.2;padding-left:4px}
 .device-card .dc-status{font-size:.66rem;font-weight:800;color:var(--card-color);padding-left:4px;margin-top:2px}
 .device-card .dc-when{font-size:.64rem;color:var(--text-muted);padding-left:4px;margin-top:1px;font-family:'JetBrains Mono',monospace}
+.dc-batt{margin:6px 0 2px 4px}
+.dc-batt-track{height:7px;background:rgba(100,116,139,.3);border-radius:999px;overflow:hidden}
+.dc-batt-fill{height:100%;border-radius:999px;transition:width .6s}
+.dc-batt-txt{font-size:.64rem;font-weight:800;font-family:'JetBrains Mono',monospace;margin-top:2px}
+.sev-batt-low{background:rgba(245,158,11,.18);color:#fbbf24}
+.sev-batt-crit{background:#dc2626;color:#fff}
 .device-card .dc-corner{position:absolute;top:6px;right:6px;font-size:.58rem;font-weight:900;padding:1px 5px;border-radius:5px;background:var(--card-color);color:#0b0f1a}
 .device-card.st-ok{--card-color:#10b981;background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.35)}
 .device-card.st-warn{--card-color:#f59e0b;background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.4)}
@@ -316,7 +322,7 @@ const DEFAULT_RULES = {
 "五丁老師": ["G04"],
 "資訊組": ["B01","B02","B19","A06","D09","D10","D27","D29","C24","AR39","AR40","AR41","AR42","SO01","SO04","SO05"]
 };
-const GROUP_ORDER = ["三年級","三年級第二車","四年級","潛能班","四年甲班","五年級第一車","五年級第二車","六年級第一車(甲乙)","六年級第二車(丙丁)","五甲老師","五乙老師","五丙老師","五丁老師","五年級導師","資訊組","未知歸類"];
+const GROUP_ORDER = ["三年級","三年級第二車","四年級","潛能班","四年甲班","五年級第一車","五年級第二車","六年級第一車(甲乙)","六年級第二車(丙丁)","iPad 六年級第一車(E)","iPad 六年級第二車(F)","iPad 導師機","iPad 其他","五甲老師","五乙老師","五丙老師","五丁老師","五年級導師","資訊組","未知歸類"];
 let RULES = {}, allDevices = [], groupData = {};
 let barChart, doughnutChart, rateChart;
 let detailSearch = '', detailStatus = 'all', detailGroup = 'all';
@@ -445,9 +451,34 @@ document.getElementById('fname').textContent = '📄 ' + file.name;
 Papa.parse(file, { header: true, skipEmptyLines: true, complete: r => analyzeData(r.data)});
 }
 function getDeviceId(row){
-const raw = (row['annotatedAssetId'] || row['Display Name'] || '').toString().trim();
+const disp = (row['Display Name'] || '').toString().trim();
+const raw = (row['annotatedAssetId'] || disp || '').toString().trim();
 if(!raw) return null;
+const ipadRaw = /^ipad-/i.test(disp) ? disp : (/^ipad-/i.test(raw) ? raw : null);
+if(ipadRaw) return 'iPad-' + ipadRaw.slice(5).trim().toUpperCase();
 return raw.split(/[\s\-]+/).pop().toUpperCase();
+}
+function getBattery(row){
+const fields = ['Battery Level','Battery','Battery Percentage','Battery %','電量','電池電量','剩餘電量'];
+let v = null;
+for(const f of fields){ if(row[f] !== undefined && row[f] !== null && String(row[f]).trim() !== ''){ v = row[f]; break; } }
+if(v === null){
+for(const k of Object.keys(row)){
+if(/battery|電量/i.test(k) && row[k] !== null && String(row[k]).trim() !== ''){ v = row[k]; break; }
+}
+}
+if(v === null) return null;
+const n = parseFloat(String(v).replace('%','').trim());
+if(isNaN(n)) return null;
+const pct = (n > 0 && n <= 1) ? n * 100 : n;
+return Math.max(0, Math.min(100, Math.round(pct)));
+}
+function batteryColor(b){ return b >= 50 ? '#10b981' : (b >= 20 ? '#f59e0b' : '#ef4444'); }
+function batteryHtml(d){
+if(d.battery === null || d.battery === undefined) return '';
+const c = batteryColor(d.battery);
+return '<div class="dc-batt"><div class="dc-batt-track"><div class="dc-batt-fill" style="width:' + d.battery + '%;background:' + c + '"></div></div>' +
+'<div class="dc-batt-txt" style="color:' + c + '">🔋 ' + d.battery + '%' + (d.battery < 20 ? ' 危險' : (d.battery < 50 ? ' 偏低' : '')) + '</div></div>';
 }
 function getLastDate(row){
 const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update'];
@@ -455,6 +486,13 @@ const dates = fields.map(f => row[f]? new Date(row[f]): null).filter(d => d &&!i
 return dates.length? new Date(Math.max.apply(null, dates)): null;
 }
 function classifyDevice(id){
+if(/^iPad-/i.test(id)){
+const fc2 = id.charAt(5).toUpperCase();
+if(fc2 === 'E') return 'iPad 六年級第一車(E)';
+if(fc2 === 'F') return 'iPad 六年級第二車(F)';
+if(fc2 === 'G') return 'iPad 導師機';
+return 'iPad 其他';
+}
 for(const entry of Object.entries(RULES)){
 if(entry[1].includes(id)) return entry[0];
 }
@@ -484,7 +522,7 @@ const isPass =!!(lastDate && lastDate >= mon && lastDate <= fri);
 const group = classifyDevice(id);
 if(!groupData[group]) groupData[group] = {ok:[], idle:[]};
 groupData[group][isPass? 'ok': 'idle'].push(id);
-allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass});
+allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass, battery:getBattery(row)});
 });
 renderStats(); renderSummary(); renderOverview(); renderPatrol(); renderDetailTable(allDevices);
 renderGroupFilter(); renderCharts(); generateReport(mon, fri);
@@ -576,6 +614,9 @@ var legend = [
 ['#ef4444','逾 2 週',counts.bad],['#dc2626','逾 1 個月',counts.critical],
 ['#64748b','無紀錄',counts.unknown]
 ];
+var lowBatt = allDevices.filter(function(d){ return d.battery !== null && d.battery !== undefined && d.battery < 50; }).length;
+var hasBatt = allDevices.some(function(d){ return d.battery !== null && d.battery !== undefined; });
+if(hasBatt) legend.push(['#f59e0b','🔋 低電量(<50%)',lowBatt]);
 document.getElementById('legend-row').innerHTML = legend.map(function(L){
 return '<span class="legend-item"><span class="legend-dot" style="background:' + L[0] + '"></span>' + L[1] + ' <b>' + L[2] + '</b></span>';
 }).join('');
@@ -595,7 +636,7 @@ return '<button type="button" class="device-card st-' + st.key + '" onclick="ope
 (st.corner ? '<span class="dc-corner">' + st.corner + '</span>' : '') +
 '<div class="dc-id">' + d.id + '</div>' +
 '<div class="dc-status">' + st.label + '</div>' +
-'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div></button>';
+'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + batteryHtml(d) + '</button>';
 }).join('');
 sec.innerHTML =
 '<div class="cart-head"><span class="cart-title">🛒 ' + g + '</span>' +
@@ -615,7 +656,8 @@ document.getElementById('dm-body').innerHTML =
 '歸類單位：<b style="color:var(--text)">' + d.group + '</b><br>' +
 '最後活動：<b style="color:var(--text)">' + (d.lastDate ? d.lastDate.toLocaleString('zh-TW') : '無紀錄') + '</b><br>' +
 '距今：<b style="color:var(--text)">' + whenText(d) + '</b><br>' +
-'本週狀態：<b style="color:var(--text)">' + (d.isPass ? '活躍（本週有使用）' : '閒置（本週未使用，列入今日巡檢）') + '</b>';
+'本週狀態：<b style="color:var(--text)">' + (d.isPass ? '活躍（本週有使用）' : '閒置（本週未使用，列入今日巡檢）') + '</b>' +
+(d.battery !== null && d.battery !== undefined ? '<br>電量：<b style="color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%' + (d.battery < 20 ? '（危險，請立即充電）' : (d.battery < 50 ? '（偏低，列入今日巡檢）' : '')) + '</b>' : '');
 document.getElementById('device-modal').classList.add('open');
 }
 function closeDeviceModal(){ document.getElementById('device-modal').classList.remove('open'); }
@@ -639,16 +681,20 @@ var st = patrolState(); st.hide = hide; savePatrol(st); renderPatrol();
 }
 function renderPatrol(){
 var st = patrolState();
-var idle = allDevices.filter(function(d){ return !d.isPass; });
+var idle = allDevices.filter(function(d){ return !d.isPass || (d.battery !== null && d.battery !== undefined && d.battery < 50); });
 var sevRank = {critical:0, bad:1, unknown:2, warn:3};
+function patrolRank(d){
+if(!d.isPass) return sevRank[statusInfo(d).key];
+return (d.battery !== null && d.battery !== undefined && d.battery < 20) ? 1 : 3;
+}
 idle.sort(function(a,b){
-var ra = sevRank[statusInfo(a).key], rb = sevRank[statusInfo(b).key];
+var ra = patrolRank(a), rb = patrolRank(b);
 if(ra !== rb) return ra - rb;
 return (daysAgo(b.lastDate) || 9999) - (daysAgo(a.lastDate) || 9999);
 });
 var doneCount = idle.filter(function(d){ return st.checked[d.id]; }).length;
 document.getElementById('patrol-progress').textContent =
-idle.length ? ('已檢查 ' + doneCount + ' / ' + idle.length + ' 台' + (doneCount === idle.length ? ' 🎉 全部檢查完成！' : '')) : '🎉 本週全部活躍，沒有要巡檢的設備';
+idle.length ? ('已檢查 ' + doneCount + ' / ' + idle.length + ' 台' + (doneCount === idle.length ? ' 🎉 全部檢查完成！' : '')) : '🎉 本週全部活躍且無低電量，沒有要巡檢的設備';
 document.getElementById('patrol-hide').checked = !!st.hide;
 var list = document.getElementById('patrol-list');
 if(!idle.length){ list.innerHTML = ''; return; }
@@ -660,6 +706,7 @@ return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
 '<span class="pr-id">' + d.id + '</span>' +
 '<span class="pr-group">' + d.group + '</span>' +
 '<span class="sev-badge sev-' + info.key + '">' + info.label + '</span>' +
+(d.battery !== null && d.battery !== undefined && d.battery < 50 ? '<span class="sev-badge ' + (d.battery < 20 ? 'sev-batt-crit' : 'sev-batt-low') + '">🔋 電量 ' + d.battery + '%' + (d.battery < 20 ? ' 危險' : ' 偏低') + '</span>' : '') +
 '<span class="pr-when">' + whenText(d) + (d.lastDate ? '<br>' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</span></label>';
 }).join('') || '<div style="font-size:.8rem;color:var(--text-muted);padding:8px 2px">已檢查的都隱藏了，取消勾選「隱藏已檢查」可看全部。</div>';
 }
@@ -719,7 +766,8 @@ tr.innerHTML =
 '<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#93c5fd">' + d.id + '</td>' +
 '<td style="font-size:.78rem">' + (d.lastDate? d.lastDate.toLocaleString('zh-TW'): '<span style="color:var(--text-muted)">無紀錄</span>') + '</td>' +
 '<td style="text-align:center"><span class="badge ' + (d.isPass? 'badge-green': 'badge-red') + '">' +
-(d.isPass? '🟢 活躍': '🔴 閒置') + '</span></td>';
+(d.isPass? '🟢 活躍': '🔴 閒置') + '</span>' +
+(d.battery !== null && d.battery !== undefined ? '<br><span style="font-size:.7rem;font-weight:800;color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%</span>' : '') + '</td>';
 tbody.appendChild(tr);
 });
 });
@@ -793,6 +841,11 @@ r += '⚠️ ' + g + '（' + t + ' 台）— 閒置 ' + d.idle.length + ' 台\n'
 r += ' 閒置設備：' + d.idle.slice().sort().join('、') + '\n';
 }
 });
+const lowBattList = allDevices.filter(d => d.battery !== null && d.battery !== undefined && d.battery < 50);
+if(lowBattList.length){
+r += '\n🔋 低電量設備（<50%，共 ' + lowBattList.length + ' 台）\n';
+r += ' ' + lowBattList.slice().sort((a,b) => a.battery - b.battery).map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
+}
 document.getElementById('report-ta').value = r;
 }
 function copyReport(){
