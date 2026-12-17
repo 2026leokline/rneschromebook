@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日南國小 設備分析助手 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b14; --bg2:#0d1220; --surface:#111827; --surface2:#1a2235; --surface3:#1e2a40;
+  --border:#263048; --border2:#2e3a55; --accent:#3b82f6; --accent2:#818cf8;
+  --green:#10b981; --red:#ef4444; --yellow:#f59e0b;
+  --text:#e2e8f0; --text-muted:#64748b; --text-dim:#94a3b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(59,130,246,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.page-wrap{position:relative;z-index:1}
+.topbar{background:linear-gradient(180deg,rgba(13,18,32,.98),rgba(8,11,20,.95));border-bottom:1px solid var(--border);backdrop-filter:blur(16px);position:sticky;top:0;z-index:100}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#3b82f6,#818cf8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 0 20px rgba(59,130,246,.4)}
+.week-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#93c5fd;padding:3px 10px;border-radius:999px;font-size:.72rem;font-family:'JetBrains Mono',monospace}
+.nav-wrap{display:flex;gap:2px;background:rgba(17,24,39,.8);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
+.tab-btn{padding:6px 16px;border-radius:7px;font-size:.82rem;font-weight:600;color:var(--text-muted);cursor:pointer;border:none;background:none;font-family:'Noto Sans TC',sans-serif;transition:all .2s;white-space:nowrap}
+.tab-btn:hover:not(.active){color:var(--text-dim)}
+.tab-btn.active{background:var(--surface3);color:#93c5fd;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;background:rgba(239,68,68,.25);color:#fca5a5;font-size:.6rem;font-weight:900;min-width:16px;height:16px;border-radius:999px;padding:0 4px;margin-left:4px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat-tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;position:relative;overflow:hidden}
+.stat-bar{position:absolute;left:0;top:0;bottom:0;width:3px}
+.stat-num{font-size:2.2rem;font-weight:900;font-family:'JetBrains Mono',monospace;line-height:1.1}
+.stat-label{font-size:.72rem;color:var(--text-muted);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase}
+.upload-zone{background:var(--surface2);border:2px dashed var(--border2);border-radius:14px;padding:2.5rem;text-align:center;cursor:pointer;transition:all .25s}
+.upload-zone:hover,.upload-zone.drag-active{border-color:var(--accent);background:rgba(59,130,246,.06);box-shadow:0 0 30px rgba(59,130,246,.1)}
+.upload-icon{width:64px;height:64px;margin:0 auto 12px;background:rgba(59,130,246,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.rate-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+.progress-track{height:8px;background:var(--surface3);border-radius:999px;overflow:hidden;position:relative}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s cubic-bezier(.34,1.56,.64,1)}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .2s}
+.summary-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.summary-card.all-ok{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.04)}
+.summary-card.all-idle{border-color:rgba(239,68,68,.2)}
+.section{display:none}
+.section.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.data-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.data-table th{background:var(--surface2);color:var(--text-muted);padding:10px 14px;text-align:left;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.data-table td{padding:9px 14px;border-bottom:1px solid rgba(38,48,72,.5);color:var(--text-dim)}
+.data-table tr:hover td{background:rgba(255,255,255,.015)}
+.group-hdr td{background:rgba(59,130,246,.07);color:var(--accent2);font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px}
+.table-wrap{max-height:60vh;overflow-y:auto;border-radius:12px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700}
+.badge-green{background:rgba(16,185,129,.15);color:#34d399}
+.badge-red{background:rgba(239,68,68,.15);color:#f87171}
+.rule-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.device-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:#93c5fd;padding:2px 7px;border-radius:5px;font-size:.7rem;font-family:'JetBrains Mono',monospace;font-weight:700;margin:2px}
+.tag-rm{cursor:pointer;color:rgba(248,113,113,.6)}
+.tag-rm:hover{color:#f87171}
+.dark-input{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'Noto Sans TC',sans-serif;font-size:.85rem;outline:none;width:100%}
+.dark-input:focus{border-color:var(--accent)}
+.search-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 12px 7px 34px;border-radius:8px;font-size:.82rem;outline:none;width:200px}
+.search-wrap{position:relative;display:inline-block}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.8rem;pointer-events:none}
+.btn{border:none;padding:7px 16px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Noto Sans TC',sans-serif;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#60a5fa}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:#93c5fd}
+.btn-danger{background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.25);padding:4px 8px;font-size:.72rem}
+.filter-select{background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);padding:7px 10px;border-radius:8px;font-size:.82rem;outline:none;cursor:pointer}
+.report-ta{width:100%;background:var(--bg2);border:1px solid var(--border);color:#6ee7b7;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.8;padding:14px;border-radius:10px;resize:vertical;outline:none;min-height:320px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:24px;width:440px;max-width:calc(100vw - 32px)}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface3);border:1px solid var(--border2);color:var(--text);padding:8px 20px;border-radius:999px;font-size:.82rem;opacity:0;pointer-events:none;z-index:9999;transition:all .35s;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){.stat-grid{grid-template-columns:1fr}.tab-btn{font-size:.75rem;padding:5px 10px}}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+<div class="topbar">
+  <div class="max-w-6xl mx-auto px-5 py-4">
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div class="flex items-center gap-3">
+        <div class="logo-icon">📱</div>
+        <div>
+          <div style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
+          <div class="flex items-center gap-2 mt-1 flex-wrap">
+            <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
+            <span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+          </div>
+        </div>
+      </div>
+      <div class="nav-wrap">
+        <button class="tab-btn active" id="nav-upload" onclick="switchTab('upload',this)">📤 上傳分析</button>
+        <button class="tab-btn" id="nav-rules" onclick="switchTab('rules',this)">⚙️ 歸類管理</button>
+        <button class="tab-btn" id="nav-charts" onclick="switchTab('charts',this)" style="display:none">📊 圖表</button>
+        <button class="tab-btn" id="nav-detail" onclick="switchTab('detail',this)" style="display:none">📋 明細 <span class="tab-badge" id="idle-badge" style="display:none">0</span></button>
+        <button class="tab-btn" id="nav-report" onclick="switchTab('report',this)" style="display:none">📄 週報</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="max-w-6xl mx-auto px-5 py-7">
+  <div class="section active" id="tab-upload">
+    <div class="stat-grid">
+      <div class="stat-tile"><div class="stat-bar" style="background:var(--accent)"></div><div class="stat-label">總設備數</div><div class="stat-num" id="s-total">—</div></div>
+      <div class="stat-tile"><div class="stat-bar" style="background:var(--green)"></div><div class="stat-label">本週活躍</div><div class="stat-num" id="s-ok" style="color:var(--green)">—</div></div>
+      <div class="stat-tile"><div class="stat-bar" style="background:var(--red)"></div><div class="stat-label">本週閒置</div><div class="stat-num" id="s-idle" style="color:var(--red)">—</div></div>
+    </div>
+    <div id="drop-zone" class="upload-zone" onclick="document.getElementById('csv-input').click()">
+      <input type="file" id="csv-input" accept=".csv" class="hidden" onchange="handleUpload(event)">
+      <div class="upload-icon">📂</div>
+      <p style="font-size:1rem;font-weight:700">點擊或拖曳 CSV 至此</p>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">支援 Chromebook（含 PolicySync）與 iPad 匯出格式</p>
+      <p id="fname" style="font-size:.78rem;color:var(--accent);margin-top:6px;font-family:'JetBrains Mono',monospace"></p>
+    </div>
+    <div id="results-wrap" style="display:none;margin-top:20px">
+      <div class="rate-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-size:.85rem;font-weight:700">整體活躍率</span>
+          <span id="rate-txt" style="font-size:1.4rem;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--accent)">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="rate-bar" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:.7rem;color:var(--text-muted)">
+          <span>閒置 <b id="idle-lbl" style="color:var(--red)">0</b></span>
+          <span>活躍 <b id="ok-lbl" style="color:var(--green)">0</b> / 共 <b id="total-lbl">0</b> 台</span>
+        </div>
+      </div>
+      <div style="font-size:.78rem;color:var(--text-muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">各車與單位概覽</div>
+      <div class="summary-grid" id="summary-grid"></div>
+    </div>
+  </div>
+  <div class="section" id="tab-rules">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div>
+        <div style="font-size:1rem;font-weight:800">⚙️ 歸類規則管理</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:2px">優先保管特定設備（最高優先權，例如潛能班、四年甲班、資訊組等）</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="resetRules()">🔄 恢復最新預設</button>
+        <button class="btn btn-primary" onclick="openAddModal()">＋ 新增群組</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="rules-grid"></div>
+    <div style="margin-top:20px;background:var(--surface);border:1px solid rgba(129,140,248,.2);border-radius:12px;padding:16px">
+      <div style="font-size:.8rem;font-weight:700;color:var(--accent2);margin-bottom:10px">📐 一般前綴歸類規則說明（扣除上方優先歸類後套用）</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs" style="color:var(--text-muted)">
+        <div>• <b>三年級 (B車)</b>：首碼 B</div>
+        <div>• <b>四年級 (A車)</b>：首碼 A</div>
+        <div>• <b>潛能班</b>：A25, A26, A27, A28, A29</div>
+        <div>• <b>四年甲班</b>：B11, C25~C29</div>
+        <div>• <b>三年級第二車 (D車)</b>：首碼 D</div>
+        <div>• <b>五年級第一車 (C車)</b>：首碼 C</div>
+        <div>• <b>五年級第二車</b>：SE31~42、SO02/03/06、AR31~38</div>
+        <div>• <b>五年級導師</b>：G01(五甲)、G02(五乙)、G03(五丙)、G04(五丁)</div>
+        <div>• <b>六年級第一車 (甲乙E車)</b>：首碼 E</div>
+        <div>• <b>六年級第二車 (丙丁F車)</b>：首碼 F</div>
+        <div>• <b>資訊組保管</b>：B01, B02, B19, A06, D09, D10, D27, D29, C24, AR39~42, SO01, SO04, SO05</div>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="tab-charts">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
+        <div style="font-size:.85rem;font-weight:700;margin-bottom:14px">各單位活躍 vs 閒置</div>
+        <div style="height:300px;position:relative"><canvas id="bar-chart"></canvas></div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
+        <div style="font-size:.85rem;font-weight:700;margin-bottom:14px">整體使用分佈</div>
+        <div style="height:300px;position:relative"><canvas id="doughnut-chart"></canvas></div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px" class="lg:col-span-2">
+        <div style="font-size:.85rem;font-weight:700;margin-bottom:14px">各單位使用率 (%)</div>
+        <div style="height:260px;position:relative"><canvas id="rate-chart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="tab-detail">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div style="font-size:.9rem;font-weight:700">所有設備明細</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="search-wrap"><span class="search-icon">🔍</span>
+          <input type="text" class="search-input" placeholder="搜尋編號或單位..." oninput="filterDetail(this.value)">
+        </div>
+        <select class="filter-select" id="status-filter" onchange="filterDetail()">
+          <option value="all">全部狀態</option><option value="ok">🟢 活躍</option><option value="idle">🔴 閒置</option>
+        </select>
+        <select class="filter-select" id="group-filter" onchange="filterDetail()">
+          <option value="all">全部單位</option>
+        </select>
+      </div>
+    </div>
+    <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:10px">顯示 <b id="visible-count" style="color:var(--text-dim)">0</b> 筆</div>
+    <div class="table-wrap" style="background:var(--surface);border:1px solid var(--border);border-radius:12px">
+      <table class="data-table">
+        <thead><tr><th>歸類單位</th><th>設備編號</th><th>最後活動時間</th><th style="text-align:center">狀態</th></tr></thead>
+        <tbody id="detail-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="section" id="tab-report">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div style="font-size:.9rem;font-weight:700">📄 本週設備使用週報</div>
+        <button class="btn btn-ghost" onclick="copyReport()">📋 複製文字</button>
+      </div>
+      <textarea id="report-ta" class="report-ta" readonly></textarea>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="add-modal" onclick="handleModalClick(event)">
+  <div class="modal-box">
+    <div style="font-size:1rem;font-weight:800;margin-bottom:16px">＋ 新增歸類群組</div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:.78rem;color:var(--text-muted);display:block;margin-bottom:5px">群組名稱</label>
+      <input id="m-name" class="dark-input" placeholder="例如：校長室、視聽教室...">
+    </div>
+    <div>
+      <label style="font-size:.78rem;color:var(--text-muted);display:block;margin-bottom:5px">設備編號（空格、逗號、頓號分隔）</label>
+      <input id="m-ids" class="dark-input" placeholder="例如：A01 B03、C15">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeAddModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveNewGroup()">新增群組</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+</div>
+<script>
+const DEFAULT_RULES = {
+"潛能班": ["A25","A26","A27","A28","A29"],
+"四年甲班": ["B11","C25","C26","C27","C28","C29"],
+"五甲老師": ["G01"],
+"五乙老師": ["G02"],
+"五丙老師": ["G03"],
+"五丁老師": ["G04"],
+"資訊組": ["B01","B02","B19","A06","D09","D10","D27","D29","C24","AR39","AR40","AR41","AR42","SO01","SO04","SO05"]
+};
+const GROUP_ORDER = ["三年級","三年級第二車","四年級","潛能班","四年甲班","五年級第一車","五年級第二車","六年級第一車(甲乙)","六年級第二車(丙丁)","五甲老師","五乙老師","五丙老師","五丁老師","五年級導師","資訊組","未知歸類"];
+let RULES = {}, allDevices = [], groupData = {};
+let barChart, doughnutChart, rateChart;
+let detailSearch = '', detailStatus = 'all', detailGroup = 'all';
+
+(function init(){
+try {
+const saved = localStorage.getItem('ninan_v2026_rules_v4');
+RULES = saved? JSON.parse(saved): deepClone(DEFAULT_RULES);
+} catch(e){ RULES = deepClone(DEFAULT_RULES);}
+updateHeader(); renderRules(); calcWeek();
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-active');});
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
+dz.addEventListener('drop', e => {
+e.preventDefault(); dz.classList.remove('drag-active');
+const f = e.dataTransfer.files[0];
+if(f) parseCSV(f);
+});
+})();
+
+function deepClone(o){ return JSON.parse(JSON.stringify(o));}
+function calcWeek(){
+const r = weekRange();
+document.getElementById('week-txt').textContent =
+r.mon.toLocaleDateString('zh-TW') + ' ～ ' + r.fri.toLocaleDateString('zh-TW');
+}
+function weekRange(){
+const now = new Date(), day = now.getDay();
+const diff = (day === 0? -6: 1) - day;
+const mon = new Date(now); mon.setDate(now.getDate() + diff); mon.setHours(0,0,0,0);
+const fri = new Date(mon); fri.setDate(mon.getDate() + 4); fri.setHours(23,59,59,999);
+return {mon: mon, fri: fri};
+}
+function updateHeader(){
+let n = 0;
+Object.values(RULES).forEach(a => n += a.length);
+document.getElementById('def-count').textContent = n;
+}
+function saveRules(){
+try { localStorage.setItem('ninan_v2026_rules_v4', JSON.stringify(RULES));} catch(e){}
+updateHeader();
+}
+function switchTab(name, btn){
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.getElementById('tab-' + name).classList.add('active');
+btn.classList.add('active');
+}
+function encG(g){ return btoa(encodeURIComponent(g)).replace(/[^a-zA-Z0-9]/g, '_');}
+function esc(s){ return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function renderRules(){
+const grid = document.getElementById('rules-grid');
+grid.innerHTML = '';
+Object.keys(RULES).forEach(g => {
+const card = document.createElement('div');
+card.className = 'rule-card';
+const eid = encG(g);
+card.innerHTML =
+'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+'<span style="font-size:.82rem;font-weight:700;color:#93c5fd">' + g + '</span>' +
+'<button class="btn btn-danger" onclick="deleteGroup(\'' + esc(g) + '\')">✕ 刪除</button></div>' +
+'<div id="tags-' + eid + '" style="display:flex;flex-wrap:wrap;min-height:26px;margin-bottom:8px"></div>' +
+'<div style="display:flex;gap:6px">' +
+'<input class="dark-input" id="inp-' + eid + '" placeholder="輸入編號後按 Enter" style="font-size:.8rem" onkeydown="handleTagKey(event,\'' + esc(g) + '\')">' +
+'<button class="btn btn-ghost" onclick="addTagFromBtn(\'' + esc(g) + '\')" style="padding:6px 10px;white-space:nowrap;font-size:.78rem">+ 加入</button></div>';
+grid.appendChild(card);
+refreshTags(g);
+});
+}
+function refreshTags(g){
+const wrap = document.getElementById('tags-' + encG(g));
+if(!wrap) return;
+wrap.innerHTML = (RULES[g] || []).map(id =>
+'<span class="device-tag">' + id + '<span class="tag-rm" onclick="removeTag(\'' + esc(g) + '\',\'' + id + '\')">✕</span></span>'
+).join('');
+}
+function handleTagKey(e, g){ if(e.key === 'Enter') addTagFromInput(g, e.target);}
+function addTagFromBtn(g){
+const el = document.getElementById('inp-' + encG(g));
+if(el) addTagFromInput(g, el);
+}
+function addTagFromInput(g, el){
+const raw = el.value.trim();
+if(!raw) return;
+const ids = raw.split(/[、,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+if(!RULES[g]) RULES[g] = [];
+ids.forEach(id => { if(!RULES[g].includes(id)) RULES[g].push(id);});
+saveRules(); refreshTags(g); el.value = '';
+toast('✅ 已加入 ' + ids.join(', ') + ' → ' + g);
+}
+function removeTag(g, id){
+RULES[g] = RULES[g].filter(x => x!== id);
+saveRules(); refreshTags(g);
+toast('🗑 已移除 ' + id);
+}
+function deleteGroup(g){
+if(!confirm('確定要刪除「' + g + '」群組嗎？')) return;
+delete RULES[g]; saveRules(); renderRules();
+toast('🗑 已刪除群組：' + g);
+}
+function resetRules(){
+if(!confirm('確定恢復為最新預設規則？所有修改都將重設。')) return;
+RULES = deepClone(DEFAULT_RULES); saveRules(); renderRules();
+toast('🔄 已恢復最新預設設定');
+}
+function openAddModal(){ document.getElementById('add-modal').classList.add('open');}
+function closeAddModal(){ document.getElementById('add-modal').classList.remove('open');}
+function handleModalClick(e){ if(e.target === document.getElementById('add-modal')) closeAddModal();}
+function saveNewGroup(){
+const name = document.getElementById('m-name').value.trim();
+const raw = document.getElementById('m-ids').value;
+if(!name){ toast('❗ 請輸入群組名稱'); return;}
+if(RULES[name]){ toast('❗ 群組名稱已存在'); return;}
+const ids = raw.split(/[、,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+RULES[name] = ids; saveRules(); renderRules(); closeAddModal();
+document.getElementById('m-name').value = '';
+document.getElementById('m-ids').value = '';
+toast('✅ 新增群組「' + name + '」(' + ids.length + ' 台)');
+}
+function handleUpload(e){
+const f = e.target.files[0];
+if(f) parseCSV(f);
+}
+function parseCSV(file){
+document.getElementById('fname').textContent = '📄 ' + file.name;
+Papa.parse(file, { header: true, skipEmptyLines: true, complete: r => analyzeData(r.data)});
+}
+function getDeviceId(row){
+const raw = (row['annotatedAssetId'] || row['Display Name'] || '').toString().trim();
+if(!raw) return null;
+return raw.split(/[\s\-]+/).pop().toUpperCase();
+}
+function getLastDate(row){
+const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update'];
+const dates = fields.map(f => row[f]? new Date(row[f]): null).filter(d => d &&!isNaN(d));
+return dates.length? new Date(Math.max.apply(null, dates)): null;
+}
+function classifyDevice(id){
+for(const entry of Object.entries(RULES)){
+if(entry[1].includes(id)) return entry[0];
+}
+const pre2 = id.substring(0,2), num = parseInt(id.substring(2), 10);
+if((pre2 === 'SE' || pre2 === 'SD') && num >= 31 && num <= 42) return '五年級第二車';
+if(pre2 === 'AR' && num >= 31 && num <= 38) return '五年級第二車';
+if(['SO02','SO03','SO06'].includes(id)) return '五年級第二車';
+const fc = id.charAt(0);
+if(fc === 'B') return '三年級';
+if(fc === 'D') return '三年級第二車';
+if(fc === 'A') return '四年級';
+if(fc === 'C') return '五年級第一車';
+if(fc === 'E') return '六年級第一車(甲乙)';
+if(fc === 'F') return '六年級第二車(丙丁)';
+if(fc === 'G') return '五年級導師';
+return '未知歸類';
+}
+function analyzeData(data){
+const r = weekRange(), mon = r.mon, fri = r.fri;
+allDevices = []; groupData = {};
+GROUP_ORDER.forEach(g => groupData[g] = {ok:[], idle:[]});
+data.forEach(row => {
+const id = getDeviceId(row);
+if(!id) return;
+const lastDate = getLastDate(row);
+const isPass =!!(lastDate && lastDate >= mon && lastDate <= fri);
+const group = classifyDevice(id);
+if(!groupData[group]) groupData[group] = {ok:[], idle:[]};
+groupData[group][isPass? 'ok': 'idle'].push(id);
+allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass});
+});
+renderStats(); renderSummary(); renderDetailTable(allDevices);
+renderGroupFilter(); renderCharts(); generateReport(mon, fri);
+['nav-charts','nav-detail','nav-report'].forEach(id => {
+document.getElementById(id).style.display = '';
+});
+const idleCount = allDevices.filter(d =>!d.isPass).length;
+const badge = document.getElementById('idle-badge');
+badge.textContent = idleCount;
+badge.style.display = idleCount > 0? '': 'none';
+toast('✅ 分析完成：共 ' + allDevices.length + ' 台設備');
+}
+function renderStats(){
+const total = allDevices.length;
+const ok = allDevices.filter(d => d.isPass).length;
+const idle = total - ok;
+document.getElementById('s-total').textContent = total;
+document.getElementById('s-ok').textContent = ok;
+document.getElementById('s-idle').textContent = idle;
+const pct = total? Math.round(ok / total * 100): 0;
+document.getElementById('rate-txt').textContent = pct + '%';
+const bar = document.getElementById('rate-bar');
+bar.style.width = '0%';
+setTimeout(() => { bar.style.width = pct + '%';}, 100);
+document.getElementById('ok-lbl').textContent = ok;
+document.getElementById('idle-lbl').textContent = idle;
+document.getElementById('total-lbl').textContent = total;
+document.getElementById('results-wrap').style.display = '';
+}
+function renderSummary(){
+const grid = document.getElementById('summary-grid');
+grid.innerHTML = '';
+GROUP_ORDER.forEach(g => {
+const d = groupData[g];
+if(!d || (!d.ok.length &&!d.idle.length)) return;
+const total = d.ok.length + d.idle.length;
+const pct = Math.round(d.ok.length / total * 100);
+const allOk = d.idle.length === 0, allBad = d.ok.length === 0;
+const card = document.createElement('div');
+card.className = 'summary-card' + (allOk? ' all-ok': '') + (allBad? ' all-idle': '');
+const color = allOk? 'var(--green)': allBad? 'var(--red)': 'var(--accent)';
+const grad = allOk? 'linear-gradient(90deg,var(--green),#34d399)'
+: allBad? 'linear-gradient(90deg,var(--red),#f87171)'
+: 'linear-gradient(90deg,var(--accent),var(--accent2))';
+card.innerHTML =
+'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+'<span style="font-size:.8rem;font-weight:700">' + g + '</span>' +
+'<span style="font-size:.8rem;font-weight:900;font-family:\'JetBrains Mono\',monospace;color:' + color + '">' + pct + '%</span></div>' +
+'<div class="progress-track" style="margin-bottom:6px"><div class="progress-fill" style="width:' + pct + '%;background:' + grad + ';transition:none"></div></div>' +
+'<div style="font-size:.7rem;color:var(--text-muted)">🟢 ' + d.ok.length + ' 活躍 ・ 🔴 ' + d.idle.length + ' 閒置 ・ 共 ' + total + ' 台' +
+(allOk? '<span style="color:var(--green);margin-left:4px">✓ 全部活躍</span>': '') +
+(allBad? '<span style="color:var(--red);margin-left:4px">⚠ 全部閒置</span>': '') + '</div>';
+grid.appendChild(card);
+});
+}
+function renderGroupFilter(){
+const sel = document.getElementById('group-filter');
+sel.length = 1;
+const groups = Array.from(new Set(allDevices.map(d => d.group)));
+groups.sort((a,b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b));
+groups.forEach(g => {
+const opt = document.createElement('option');
+opt.value = g; opt.textContent = g;
+sel.appendChild(opt);
+});
+}
+function filterDetail(val){
+if(val!== undefined && typeof val === 'string') detailSearch = val.toLowerCase();
+const ss = document.getElementById('status-filter');
+const gs = document.getElementById('group-filter');
+if(ss) detailStatus = ss.value;
+if(gs) detailGroup = gs.value;
+renderDetailTable(allDevices);
+}
+function renderDetailTable(devices){
+const tbody = document.getElementById('detail-tbody');
+tbody.innerHTML = '';
+let shown = 0;
+const grouped = {};
+devices.forEach(d => {
+if(!grouped[d.group]) grouped[d.group] = [];
+grouped[d.group].push(d);
+});
+const groups = Object.keys(grouped).sort((a,b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b));
+groups.forEach(g => {
+if(detailGroup!== 'all' && g!== detailGroup) return;
+const rows = grouped[g].filter(d => {
+if(detailStatus === 'ok' &&!d.isPass) return false;
+if(detailStatus === 'idle' && d.isPass) return false;
+if(detailSearch && d.id.toLowerCase().indexOf(detailSearch) < 0 && d.group.toLowerCase().indexOf(detailSearch) < 0) return false;
+return true;
+});
+if(!rows.length) return;
+rows.sort((a,b) => {
+if(a.isPass!== b.isPass) return a.isPass? 1: -1;
+return a.id.localeCompare(b.id, 'zh-TW', {numeric:true});
+});
+const hdr = document.createElement('tr');
+hdr.className = 'group-hdr';
+hdr.innerHTML = '<td colspan="4">' + g + ' (' + grouped[g].length + ' 台・閒置 ' +
+grouped[g].filter(x =>!x.isPass).length + ' 台)</td>';
+tbody.appendChild(hdr);
+rows.forEach(d => {
+shown++;
+const tr = document.createElement('tr');
+tr.innerHTML =
+'<td style="color:var(--text-muted)">' + d.group + '</td>' +
+'<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#93c5fd">' + d.id + '</td>' +
+'<td style="font-size:.78rem">' + (d.lastDate? d.lastDate.toLocaleString('zh-TW'): '<span style="color:var(--text-muted)">無紀錄</span>') + '</td>' +
+'<td style="text-align:center"><span class="badge ' + (d.isPass? 'badge-green': 'badge-red') + '">' +
+(d.isPass? '🟢 活躍': '🔴 閒置') + '</span></td>';
+tbody.appendChild(tr);
+});
+});
+document.getElementById('visible-count').textContent = shown;
+}
+function renderCharts(){
+const groups = GROUP_ORDER.filter(g => {
+const d = groupData[g];
+return d && (d.ok.length + d.idle.length > 0);
+});
+const okArr = groups.map(g => groupData[g].ok.length);
+const idleArr = groups.map(g => groupData[g].idle.length);
+const rateArr = groups.map(g => {
+const d = groupData[g], t = d.ok.length + d.idle.length;
+return t? Math.round(d.ok.length / t * 100): 0;
+});
+const totalOk = allDevices.filter(d => d.isPass).length;
+const totalIdle = allDevices.length - totalOk;
+const C = { green:'rgba(16,185,129,0.8)', red:'rgba(239,68,68,0.8)', blue:'rgba(59,130,246,0.8)'};
+const tickCfg = { color:'#475569', font:{family:'Noto Sans TC', size:11}};
+const gridCfg = { color:'rgba(38,48,72,0.7)'};
+if(barChart) barChart.destroy();
+barChart = new Chart(document.getElementById('bar-chart'), {
+type:'bar',
+data:{ labels:groups, datasets:[
+{label:'活躍', data:okArr, backgroundColor:C.green, borderRadius:4},
+{label:'閒置', data:idleArr, backgroundColor:C.red, borderRadius:4}
+]},
+options:{ responsive:true, maintainAspectRatio:false,
+plugins:{ legend:{ labels:{ color:'#94a3b8', font:{family:'Noto Sans TC'}}}},
+scales:{ x:{ticks:tickCfg, grid:gridCfg}, y:{ticks:Object.assign({}, tickCfg, {stepSize:1}), grid:gridCfg}}}
+});
+if(doughnutChart) doughnutChart.destroy();
+doughnutChart = new Chart(document.getElementById('doughnut-chart'), {
+type:'doughnut',
+data:{ labels:['🟢 活躍','🔴 閒置'],
+datasets:[{ data:[totalOk, totalIdle], backgroundColor:[C.green, C.red], borderWidth:0, hoverOffset:10}]},
+options:{ responsive:true, maintainAspectRatio:false, cutout:'68%',
+plugins:{ legend:{ position:'bottom', labels:{ color:'#94a3b8', font:{family:'Noto Sans TC'}, padding:16}}}}
+});
+if(rateChart) rateChart.destroy();
+rateChart = new Chart(document.getElementById('rate-chart'), {
+type:'bar',
+data:{ labels:groups, datasets:[{ label:'使用率 %', data:rateArr,
+backgroundColor:rateArr.map(v => v === 100? C.green: v >= 60? C.blue: C.red), borderRadius:6}]},
+options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+plugins:{ legend:{ display:false}},
+scales:{ x:{ max:100, ticks:Object.assign({}, tickCfg, {callback:v => v + '%'}), grid:gridCfg},
+y:{ ticks:{ color:'#94a3b8', font:{size:11, family:'Noto Sans TC'}}, grid:gridCfg}}}
+});
+}
+function generateReport(mon, fri){
+const total = allDevices.length;
+const ok = allDevices.filter(d => d.isPass).length;
+const pct = total? Math.round(ok / total * 100): 0;
+let r = '\n';
+r += '報告日期：' + new Date().toLocaleDateString('zh-TW') + '\n';
+r += '檢查週期：' + mon.toLocaleDateString('zh-TW') + ' (一) ～ ' + fri.toLocaleDateString('zh-TW') + ' (五)\n';
+r += '─'.repeat(52) + '\n\n📊 整體統計\n';
+r += ' 總台數：' + total + ' 台\n 本週活躍：' + ok + ' 台\n';
+r += ' 本週閒置：' + (total - ok) + ' 台\n 整體使用率：' + pct + '%\n\n';
+r += '─'.repeat(52) + '\n\n📋 各車與單位明細\n\n';
+GROUP_ORDER.forEach(g => {
+const d = groupData[g];
+if(!d || (!d.ok.length &&!d.idle.length)) return;
+const t = d.ok.length + d.idle.length;
+if(d.idle.length === 0){
+r += '✅ ' + g + '（' + t + ' 台）— 全部活躍 👏\n';
+} else {
+r += '⚠️ ' + g + '（' + t + ' 台）— 閒置 ' + d.idle.length + ' 台\n';
+r += ' 閒置設備：' + d.idle.slice().sort().join('、') + '\n';
+}
+});
+document.getElementById('report-ta').value = r;
+}
+function copyReport(){
+const ta = document.getElementById('report-ta');
+ta.select();
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(ta.value);
+} else {
+document.execCommand('copy');
+}
+toast('📋 週報文字已複製到剪貼簿！');
+}
+let toastTimer;
+function toast(msg){
+const el = document.getElementById('toast');
+el.textContent = msg;
+el.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
