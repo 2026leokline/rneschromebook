@@ -110,6 +110,10 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .device-card.st-critical{--card-color:#dc2626;background:rgba(220,38,38,.16);border-color:#dc2626;animation:critPulse 1.6s ease-in-out infinite}
 .device-card.st-unknown{--card-color:#64748b;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.4)}
 @keyframes critPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.0)}50%{box-shadow:0 0 14px 2px rgba(220,38,38,.55)}}
+.dc-model{font-size:.64rem;color:var(--text-dim);padding-left:4px;margin-top:2px;font-weight:700}
+.dc-meta{display:flex;align-items:center;gap:6px;padding-left:4px;margin-top:3px;font-size:.64rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;flex-wrap:wrap}
+.wifi-ico{letter-spacing:1px;font-size:.7rem}
+.flag-borrow{background:rgba(59,130,246,.22);color:#93c5fd}.flag-disk{background:rgba(239,68,68,.2);color:#f87171}.flag-aue{background:rgba(245,158,11,.2);color:#fbbf24}
 .dc-flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.flag-badge{font-size:.62rem;font-weight:900;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,.2);color:#fbbf24}.flag-stale{background:rgba(100,116,139,.35);color:#cbd5e1}.flag-night{background:rgba(129,140,248,.25);color:#c7d2fe}
 .section-title{font-size:1.05rem;font-weight:900;margin:26px 0 4px}
 .section-sub{font-size:.76rem;color:var(--text-muted);line-height:1.6}
@@ -188,7 +192,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div style="font-size:.78rem;color:var(--text-muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">各車與單位概覽</div>
       <div class="summary-grid" id="summary-grid"></div>
       <div class="section-title">✨ 今日巡檢任務</div>
-      <div class="section-sub" id="patrol-sub">🔧 今天要去檢查的設備：本週閒置、低電量、失聯或夜間未充飽的設備都在這裡（教師機只顯示、不列入巡檢），確認充電與開機狀況後打勾。勾選會存在這台電腦，換日自動重置。</div>
+      <div class="section-sub" id="patrol-sub">🔧 今天要去檢查的設備：本週閒置、低電量、失聯、夜間未充飽或磁碟快滿（>85%）的設備都在這裡（教師機只顯示、不列入巡檢），確認充電與開機狀況後打勾。勾選會存在這台電腦，換日自動重置。</div>
       <div class="patrol-card">
         <div class="patrol-tools">
           <span id="patrol-progress" style="font-weight:800"></span>
@@ -530,10 +534,93 @@ const c = batteryColor(d.battery);
 return '<div class="dc-batt"><div class="dc-batt-track"><div class="dc-batt-fill" style="width:' + d.battery + '%;background:' + c + '"></div></div>' +
 '<div class="dc-batt-txt" style="color:' + c + '">🔋 ' + d.battery + '%' + (d.battery < cfgCritical() ? ' 危險' : (d.battery < cfgLow() ? ' 偏低' : '')) + '</div></div>';
 }
+function parseDateValue(v){
+if(v === null || v === undefined) return null;
+let str = String(v).trim();
+if(!str) return null;
+const dm = str.match(/date:\s*(\d{4}-\d{2}-\d{2})/i);
+if(dm) str = dm[1];
+const ampm = str.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+if(ampm){
+let hh = parseInt(ampm[4],10) % 12;
+if(/PM/i.test(ampm[7])) hh += 12;
+return new Date(+ampm[1], +ampm[2]-1, +ampm[3], hh, +ampm[5], +(ampm[6]||0));
+}
+const d = new Date(str.replace(' ','T'));
+return isNaN(d) ? null : d;
+}
 function getLastDate(row){
 const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update'];
-const dates = fields.map(f => row[f]? new Date(row[f]): null).filter(d => d &&!isNaN(d));
+const dates = fields.map(f => parseDateValue(row[f])).filter(d => d &&!isNaN(d));
 return dates.length? new Date(Math.max.apply(null, dates)): null;
+}
+function escHtml(v){
+return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function parseUsage(v){
+const m = String(v || '').match(/([\d.]+)\s*\/\s*([\d.]+)/);
+if(!m) return null;
+const used = parseFloat(m[1]), total = parseFloat(m[2]);
+if(!total) return null;
+return {used:used, total:total, pct:Math.round(used/total*100)};
+}
+function fmtGB(bytes){
+if(bytes == null || isNaN(bytes)) return '';
+return (bytes/1073741824).toFixed(1) + ' GB';
+}
+function modelShortName(model){
+const m = String(model || '').trim();
+if(!m) return '';
+if(/Spin\s*511/i.test(m)) return 'Acer Spin 511';
+if(/Detachable\s*CZ1|\bCZ1\b/i.test(m)) return 'ASUS CZ1';
+return m.replace(/Chromebook\s*/i,'').replace(/\s*\(.*\)\s*$/,'').trim();
+}
+function aueInfo(aue){
+const m = String(aue || '').trim().match(/^(\d{4})-(\d{2})/);
+if(!m) return null;
+const now = new Date();
+const months = (+m[1]-now.getFullYear())*12 + (+m[2]-(now.getMonth()+1));
+return {label:m[1]+'-'+m[2], monthsLeft:months, warn:months < 12};
+}
+function getChromebookInfo(row){
+const model = String(row['model'] || '').trim();
+if(!model && !row['annotatedAssetId']) return null;
+const wifiM = String(row['wifiSignalStrength'] || '').match(/-?\d+/);
+return {
+model:model, modelShort:modelShortName(model),
+osVersion:String(row['osVersion'] || '').trim(),
+disk:parseUsage(row['diskSpaceUsageByte']),
+memory:parseUsage(row['memoryUsageByte']),
+wifi:wifiM ? parseInt(wifiM[0],10) : null,
+notes:String(row['annotatedNotes'] || '').trim(),
+aue:aueInfo(row['autoUpdateExpiration']),
+cpu:String(row['cpuUtilizationPercent'] || '').trim()
+};
+}
+function isDiskFull(d){ return !!(d.cb && d.cb.disk && d.cb.disk.pct > 85); }
+function diskColor(pct){ return pct > 85 ? '#ef4444' : (pct > 70 ? '#f59e0b' : '#3b82f6'); }
+function wifiHtml(wifi){
+if(wifi === null || wifi === undefined) return '';
+const bars = wifi >= -50 ? 4 : wifi >= -60 ? 3 : wifi >= -70 ? 2 : 1;
+const glyphs = ['▂','▄','▆','█'];
+let h = '<span class="wifi-ico" title="Wi-Fi ' + wifi + ' dBm">';
+for(let i=0;i<4;i++) h += '<span style="color:' + (i < bars ? '#34d399' : 'rgba(100,116,139,.35)') + '">' + glyphs[i] + '</span>';
+return h + '</span><span>' + wifi + 'dBm</span>';
+}
+function chromebookCardHtml(d){
+if(!d.cb) return '';
+let h = '';
+if(d.cb.modelShort) h += '<div class="dc-model">💻 ' + escHtml(d.cb.modelShort) + '</div>';
+if(d.cb.disk){
+const c = diskColor(d.cb.disk.pct);
+h += '<div class="dc-batt"><div class="dc-batt-track"><div class="dc-batt-fill" style="width:' + Math.min(100,d.cb.disk.pct) + '%;background:' + c + '"></div></div>' +
+'<div class="dc-batt-txt" style="color:' + c + '">💾 磁碟 ' + d.cb.disk.pct + '%' + (d.cb.disk.pct > 85 ? ' 快滿' : '') + '</div></div>';
+}
+const meta = [];
+if(d.cb.wifi !== null) meta.push(wifiHtml(d.cb.wifi));
+if(d.cb.aue) meta.push('<span title="自動更新到期 (AUE)" style="' + (d.cb.aue.warn ? 'color:#fbbf24;font-weight:800' : '') + '">⏳ AUE ' + d.cb.aue.label + (d.cb.aue.warn ? ' ⚠' : '') + '</span>');
+if(meta.length) h += '<div class="dc-meta">' + meta.join('') + '</div>';
+return h;
 }
 function classifyDevice(id){
 if(/^iPad-/i.test(id)){
@@ -597,10 +684,13 @@ return d.battery !== null && d.battery !== undefined && d.battery < cfgNightFull
 function isLowBattery(d){ return d.battery !== null && d.battery !== undefined && d.battery < cfgLow(); }
 function needsPatrol(d){
 if(isTeacherDevice(d)) return false;
-return !d.isPass || isLowBattery(d) || isStale(d) || isNightNotFull(d);
+return !d.isPass || isLowBattery(d) || isStale(d) || isNightNotFull(d) || isDiskFull(d);
 }
 function flagBadgesHtml(d){
 let h = '';
+if(d.cb && d.cb.notes) h += '<span class="flag-badge flag-borrow" title="' + escHtml(d.cb.notes) + '">📖 借用</span>';
+if(isDiskFull(d)) h += '<span class="flag-badge flag-disk">💾 磁碟 ' + d.cb.disk.pct + '%</span>';
+if(d.cb && d.cb.aue && d.cb.aue.warn) h += '<span class="flag-badge flag-aue">⏳ AUE 將到期</span>';
 if(isStale(d)) h += '<span class="flag-badge flag-stale">📴 失聯</span>';
 if(isNightNotFull(d)) h += '<span class="flag-badge flag-night">夜 未充飽</span>';
 return h ? '<div class="dc-flags">' + h + '</div>' : '';
@@ -618,7 +708,7 @@ const isPass =!!(lastDate && lastDate >= mon && lastDate <= fri);
 const group = classifyDevice(id);
 if(!groupData[group]) groupData[group] = {ok:[], idle:[]};
 groupData[group][isPass? 'ok': 'idle'].push(id);
-allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass, battery:getBattery(row)});
+allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass, battery:getBattery(row), cb:getChromebookInfo(row)});
 });
 renderStats(); renderSummary(); renderOverview(); renderPatrol(); renderDetailTable(allDevices);
 renderGroupFilter(); renderCharts(); generateReport(mon, fri);
@@ -716,6 +806,10 @@ var nightCount = allDevices.filter(isNightNotFull).length;
 var hasBatt = allDevices.some(function(d){ return d.battery !== null && d.battery !== undefined; });
 if(hasBatt) legend.push(['#f59e0b','🔋 低電量(<' + cfgLow() + '%)',lowBatt]);
 legend.push(['#64748b','📴 失聯(>' + cfgStaleHours() + '小時)',staleCount]);
+var diskFullCount = allDevices.filter(isDiskFull).length;
+if(allDevices.some(function(d){ return d.cb && d.cb.disk; })) legend.push(['#ef4444','💾 磁碟 >85%',diskFullCount]);
+var borrowCount = allDevices.filter(function(d){ return d.cb && d.cb.notes; }).length;
+if(borrowCount) legend.push(['#3b82f6','📖 借用中',borrowCount]);
 if(hasBatt) legend.push(['#818cf8','夜 夜間未充飽(<' + cfgNightFull() + '%)',nightCount]);
 document.getElementById('legend-row').innerHTML = legend.map(function(L){
 return '<span class="legend-item"><span class="legend-dot" style="background:' + L[0] + '"></span>' + L[1] + ' <b>' + L[2] + '</b></span>';
@@ -736,7 +830,7 @@ return '<button type="button" class="device-card st-' + st.key + '" onclick="ope
 ((st.corner || isNightNotFull(d)) ? '<span class="dc-corner">' + (st.corner || '夜') + '</span>' : '') +
 '<div class="dc-id">' + d.id + '</div>' +
 '<div class="dc-status">' + st.label + '</div>' +
-'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + flagBadgesHtml(d) + batteryHtml(d) + '</button>';
+'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + flagBadgesHtml(d) + batteryHtml(d) + chromebookCardHtml(d) + '</button>';
 }).join('');
 sec.innerHTML =
 '<div class="cart-head"><span class="cart-title">🛒 ' + g + '</span>' +
@@ -760,7 +854,17 @@ document.getElementById('dm-body').innerHTML =
 (isTeacherDevice(d) ? '<br>巡檢：<b style="color:var(--text)">教師機，只顯示、不列入巡檢</b>' : (needsPatrol(d) ? '<br>巡檢：<b style="color:#fbbf24">列入今日巡檢</b>' : '')) +
 (isStale(d) ? '<br>失聯：<b style="color:#fbbf24">📴 超過 ' + cfgStaleHours() + ' 小時未回報</b>' : '') +
 (isNightNotFull(d) ? '<br>夜間充電：<b style="color:#c7d2fe">夜 夜間回報電量未達 ' + cfgNightFull() + '%，可能沒充飽</b>' : '') +
-(d.battery !== null && d.battery !== undefined ? '<br>電量：<b style="color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%' + (d.battery < cfgCritical() ? '（危險，請立即充電）' : (d.battery < cfgLow() ? '（偏低）' : '')) + '</b>' : '');
+(d.battery !== null && d.battery !== undefined ? '<br>電量：<b style="color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%' + (d.battery < cfgCritical() ? '（危險，請立即充電）' : (d.battery < cfgLow() ? '（偏低）' : '')) + '</b>' : '') +
+(d.cb ? (
+(d.cb.model ? '<br>型號：<b style="color:var(--text)">' + escHtml(d.cb.model) + '</b>' : '') +
+(d.cb.osVersion ? '<br>OS 版本：<b style="color:var(--text)">' + escHtml(d.cb.osVersion) + '</b>' : '') +
+(d.cb.disk ? '<br>磁碟：<b style="color:' + diskColor(d.cb.disk.pct) + '">' + fmtGB(d.cb.disk.used) + ' / ' + fmtGB(d.cb.disk.total) + '（' + d.cb.disk.pct + '%）</b>' : '') +
+(d.cb.memory ? '<br>記憶體：<b style="color:var(--text)">' + fmtGB(d.cb.memory.used) + ' / ' + fmtGB(d.cb.memory.total) + '（' + d.cb.memory.pct + '%）</b>' : '') +
+(d.cb.cpu ? '<br>CPU 使用率：<b style="color:var(--text)">' + escHtml(d.cb.cpu) + '%</b>' : '') +
+(d.cb.wifi !== null ? '<br>Wi-Fi 訊號：<b style="color:var(--text)">' + d.cb.wifi + ' dBm</b> ' + wifiHtml(d.cb.wifi) : '') +
+(d.cb.aue ? '<br>自動更新到期 (AUE)：<b style="color:' + (d.cb.aue.warn ? '#fbbf24' : 'var(--text)') + '">' + d.cb.aue.label + (d.cb.aue.warn ? '（剩不到 12 個月 ⚠）' : '（約剩 ' + d.cb.aue.monthsLeft + ' 個月）') + '</b>' : '') +
+(d.cb.notes ? '<br>借用註記：<b style="color:#93c5fd">📖 ' + escHtml(d.cb.notes) + '</b>' : '')
+) : '');
 document.getElementById('device-modal').classList.add('open');
 }
 function closeDeviceModal(){ document.getElementById('device-modal').classList.remove('open'); }
@@ -790,6 +894,7 @@ function patrolRank(d){
 if(!d.isPass) return sevRank[statusInfo(d).key];
 if(d.battery !== null && d.battery !== undefined && d.battery < cfgCritical()) return 1;
 if(isStale(d)) return 2;
+if(isDiskFull(d)) return 2;
 return 3;
 }
 idle.sort(function(a,b){
@@ -814,6 +919,8 @@ return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
 (isLowBattery(d) ? '<span class="sev-badge ' + (d.battery < cfgCritical() ? 'sev-batt-crit' : 'sev-batt-low') + '">🔋 電量 ' + d.battery + '%' + (d.battery < cfgCritical() ? ' 危險' : ' 偏低') + '</span>' : '') +
 (isStale(d) ? '<span class="sev-badge sev-unknown">📴 失聯 &gt;' + cfgStaleHours() + '小時</span>' : '') +
 (isNightNotFull(d) ? '<span class="sev-badge" style="background:rgba(129,140,248,.25);color:#c7d2fe">夜 未充飽</span>' : '') +
+(isDiskFull(d) ? '<span class="sev-badge sev-bad">💾 磁碟 ' + d.cb.disk.pct + '% 快滿</span>' : '') +
+(d.cb && d.cb.notes ? '<span class="sev-badge" style="background:rgba(59,130,246,.22);color:#93c5fd">📖 借用</span>' : '') +
 '<span class="pr-when">' + whenText(d) + (d.lastDate ? '<br>' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</span></label>';
 }).join('') || '<div style="font-size:.8rem;color:var(--text-muted);padding:8px 2px">已檢查的都隱藏了，取消勾選「隱藏已檢查」可看全部。</div>';
 }
@@ -876,7 +983,9 @@ tr.innerHTML =
 (d.isPass? '🟢 活躍': '🔴 閒置') + '</span>' +
 (d.battery !== null && d.battery !== undefined ? '<br><span style="font-size:.7rem;font-weight:800;color:' + batteryColor(d.battery) + '">🔋 ' + d.battery + '%</span>' : '') +
 (isStale(d) ? '<br><span style="font-size:.7rem;font-weight:800;color:#cbd5e1">📴 失聯</span>' : '') +
-(isNightNotFull(d) ? '<br><span style="font-size:.7rem;font-weight:800;color:#c7d2fe">夜 未充飽</span>' : '') + '</td>';
+(isNightNotFull(d) ? '<br><span style="font-size:.7rem;font-weight:800;color:#c7d2fe">夜 未充飽</span>' : '') +
+(d.cb && d.cb.disk ? '<br><span style="font-size:.7rem;font-weight:800;color:' + diskColor(d.cb.disk.pct) + '">💾 磁碟 ' + d.cb.disk.pct + '%</span>' : '') +
+(d.cb && d.cb.notes ? '<br><span style="font-size:.7rem;font-weight:800;color:#93c5fd">📖 借用</span>' : '') + '</td>';
 tbody.appendChild(tr);
 });
 });
@@ -964,6 +1073,15 @@ const nightList = allDevices.filter(isNightNotFull);
 if(nightList.length){
 r += '\n夜 夜間未充飽（夜間回報電量 <' + cfgNightFull() + '%，共 ' + nightList.length + ' 台）\n';
 r += ' ' + nightList.map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
+}
+const diskList = allDevices.filter(isDiskFull);
+if(diskList.length){
+r += '\n💾 磁碟快滿（>85%，共 ' + diskList.length + ' 台）\n';
+r += ' ' + diskList.slice().sort((a,b) => b.cb.disk.pct - a.cb.disk.pct).map(d => d.id + '（' + d.cb.disk.pct + '%）').join('、') + '\n';
+}
+const borrowList = allDevices.filter(d => d.cb && d.cb.notes);
+if(borrowList.length){
+r += '\n📖 借用中（共 ' + borrowList.length + ' 台）：' + borrowList.map(d => d.id).join('、') + '\n';
 }
 document.getElementById('report-ta').value = r;
 }
