@@ -78,6 +78,52 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:24px;width:440px;max-width:calc(100vw - 32px)}
 #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface3);border:1px solid var(--border2);color:var(--text);padding:8px 20px;border-radius:999px;font-size:.82rem;opacity:0;pointer-events:none;z-index:9999;transition:all .35s;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 充電車總覽 ===== */
+.legend-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.legend-item{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:.72rem;color:var(--text-dim)}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.legend-item b{font-family:'JetBrains Mono',monospace;color:var(--text)}
+.cart-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.cart-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cart-title{font-size:.95rem;font-weight:900}
+.cart-meta{font-size:.72rem;color:var(--text-muted)}
+.cart-bar{height:6px;background:var(--surface3);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.cart-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),#34d399);transition:width .8s}
+.device-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.device-card{position:relative;border-radius:10px;padding:10px 10px 8px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);overflow:hidden;transition:transform .15s,box-shadow .15s;text-align:left;font-family:inherit;color:var(--text);width:100%}
+.device-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.device-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--card-color,#64748b)}
+.device-card .dc-id{font-family:'JetBrains Mono',monospace;font-weight:900;font-size:1rem;line-height:1.2;padding-left:4px}
+.device-card .dc-status{font-size:.66rem;font-weight:800;color:var(--card-color);padding-left:4px;margin-top:2px}
+.device-card .dc-when{font-size:.64rem;color:var(--text-muted);padding-left:4px;margin-top:1px;font-family:'JetBrains Mono',monospace}
+.device-card .dc-corner{position:absolute;top:6px;right:6px;font-size:.58rem;font-weight:900;padding:1px 5px;border-radius:5px;background:var(--card-color);color:#0b0f1a}
+.device-card.st-ok{--card-color:#10b981;background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.35)}
+.device-card.st-warn{--card-color:#f59e0b;background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.4)}
+.device-card.st-bad{--card-color:#ef4444;background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.45)}
+.device-card.st-critical{--card-color:#dc2626;background:rgba(220,38,38,.16);border-color:#dc2626;animation:critPulse 1.6s ease-in-out infinite}
+.device-card.st-unknown{--card-color:#64748b;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.4)}
+@keyframes critPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.0)}50%{box-shadow:0 0 14px 2px rgba(220,38,38,.55)}}
+.section-title{font-size:1.05rem;font-weight:900;margin:26px 0 4px}
+.section-sub{font-size:.76rem;color:var(--text-muted);line-height:1.6}
+.patrol-card{background:linear-gradient(180deg,rgba(245,158,11,.06),var(--surface));border:1px solid rgba(245,158,11,.3);border-radius:14px;padding:18px;margin-top:14px}
+.patrol-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);margin-bottom:8px;cursor:pointer;transition:opacity .2s}
+.patrol-row:hover{border-color:var(--border2)}
+.patrol-row input[type=checkbox]{width:19px;height:19px;accent-color:#10b981;flex:none;cursor:pointer}
+.patrol-row.done{opacity:.45}
+.patrol-row.done .pr-id{text-decoration:line-through}
+.pr-id{font-family:'JetBrains Mono',monospace;font-weight:900;font-size:.95rem;min-width:64px}
+.pr-group{font-size:.78rem;color:var(--text-dim);min-width:110px}
+.pr-when{font-size:.72rem;color:var(--text-muted);margin-left:auto;text-align:right;font-family:'JetBrains Mono',monospace}
+.sev-badge{font-size:.64rem;font-weight:900;padding:2px 8px;border-radius:999px;flex:none}
+.sev-warn{background:rgba(245,158,11,.18);color:#fbbf24}
+.sev-bad{background:rgba(239,68,68,.18);color:#f87171}
+.sev-critical{background:#dc2626;color:#fff}
+.sev-unknown{background:rgba(100,116,139,.25);color:#cbd5e1}
+.patrol-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 14px;font-size:.78rem;color:var(--text-dim)}
+.patrol-tools label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.patrol-tools input[type=checkbox]{width:16px;height:16px;accent-color:#3b82f6;cursor:pointer}
+@media(max-width:640px){.device-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.pr-group{min-width:0}}
 @media(max-width:640px){.stat-grid{grid-template-columns:1fr}.tab-btn{font-size:.75rem;padding:5px 10px}}
 </style>
 </head>
@@ -134,6 +180,20 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       </div>
       <div style="font-size:.78rem;color:var(--text-muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">各車與單位概覽</div>
       <div class="summary-grid" id="summary-grid"></div>
+      <div class="section-title">✨ 今日巡檢任務</div>
+      <div class="section-sub">🔧 今天要去檢查的設備：本週閒置的設備都在這裡，確認充電與開機狀況後打勾。勾選會存在這台電腦，換日自動重置。</div>
+      <div class="patrol-card">
+        <div class="patrol-tools">
+          <span id="patrol-progress" style="font-weight:800"></span>
+          <label><input type="checkbox" id="patrol-hide" onchange="togglePatrolHide(this.checked)"> 隱藏已檢查</label>
+        </div>
+        <div id="patrol-list"></div>
+      </div>
+      <div class="section-title">🛒 充電車總覽</div>
+      <div class="section-sub">每張卡片是一台設備，依歸類單位（車）分區；卡片顏色標示狀態，閒置越久顏色越紅。點一下卡片查看詳情。</div>
+      <div class="legend-row" id="legend-row"></div>
+      <div id="cart-overview"></div>
+
     </div>
   </div>
   <div class="section" id="tab-rules">
@@ -228,6 +288,19 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
       <button class="btn btn-ghost" onclick="closeAddModal()">取消</button>
       <button class="btn btn-primary" onclick="saveNewGroup()">新增群組</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="device-modal" onclick="if(event.target===this)closeDeviceModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span id="dm-id" style="font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:900"></span>
+      <span id="dm-badge"></span>
+    </div>
+    <div id="dm-body" style="font-size:.88rem;line-height:2;color:var(--text-dim)"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-primary" onclick="closeDeviceModal()">關閉</button>
     </div>
   </div>
 </div>
@@ -413,7 +486,7 @@ if(!groupData[group]) groupData[group] = {ok:[], idle:[]};
 groupData[group][isPass? 'ok': 'idle'].push(id);
 allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass});
 });
-renderStats(); renderSummary(); renderDetailTable(allDevices);
+renderStats(); renderSummary(); renderOverview(); renderPatrol(); renderDetailTable(allDevices);
 renderGroupFilter(); renderCharts(); generateReport(mon, fri);
 ['nav-charts','nav-detail','nav-report'].forEach(id => {
 document.getElementById(id).style.display = '';
@@ -467,6 +540,130 @@ card.innerHTML =
 grid.appendChild(card);
 });
 }
+
+/* ===== 充電車總覽 + 今日巡檢 ===== */
+function daysAgo(d){
+if(!d) return null;
+var now = new Date(); now.setHours(0,0,0,0);
+var t = new Date(d); t.setHours(0,0,0,0);
+return Math.round((now - t) / 86400000);
+}
+function statusInfo(dev){
+var days = daysAgo(dev.lastDate);
+if(dev.isPass) return {key:'ok', label:'🟢 本週活躍', days:days};
+if(!dev.lastDate) return {key:'unknown', label:'⚪ 無紀錄', days:null};
+if(days > 30) return {key:'critical', label:'🚨 逾1個月未活動', days:days, corner:'久'};
+if(days >= 14) return {key:'bad', label:'🔴 逾2週未活動', days:days};
+return {key:'warn', label:'🟠 本週未活動', days:days};
+}
+function whenText(dev){
+var days = daysAgo(dev.lastDate);
+if(!dev.lastDate) return '無活動紀錄';
+if(days <= 0) return '今天活動';
+if(days === 1) return '昨天活動';
+return days + ' 天前';
+}
+function orderedGroups(){
+var gs = GROUP_ORDER.filter(function(g){ return allDevices.some(function(d){ return d.group === g; }); });
+allDevices.forEach(function(d){ if(gs.indexOf(d.group) < 0) gs.push(d.group); });
+return gs;
+}
+function renderOverview(){
+var counts = {ok:0, warn:0, bad:0, critical:0, unknown:0};
+allDevices.forEach(function(d){ counts[statusInfo(d).key]++; });
+var legend = [
+['#10b981','本週活躍',counts.ok],['#f59e0b','本週未活動',counts.warn],
+['#ef4444','逾 2 週',counts.bad],['#dc2626','逾 1 個月',counts.critical],
+['#64748b','無紀錄',counts.unknown]
+];
+document.getElementById('legend-row').innerHTML = legend.map(function(L){
+return '<span class="legend-item"><span class="legend-dot" style="background:' + L[0] + '"></span>' + L[1] + ' <b>' + L[2] + '</b></span>';
+}).join('');
+var wrap = document.getElementById('cart-overview');
+wrap.innerHTML = '';
+orderedGroups().forEach(function(g){
+var devs = allDevices.filter(function(d){ return d.group === g; });
+devs.sort(function(a,b){ return a.id.localeCompare(b.id,'zh-TW',{numeric:true}); });
+var ok = devs.filter(function(d){ return d.isPass; }).length;
+var pct = devs.length ? Math.round(ok / devs.length * 100) : 0;
+var sec = document.createElement('div');
+sec.className = 'cart-section';
+var cards = devs.map(function(d){
+var st = statusInfo(d);
+var idx = allDevices.indexOf(d);
+return '<button type="button" class="device-card st-' + st.key + '" onclick="openDeviceModal(' + idx + ')" title="' + d.id + '・' + st.label + '">' +
+(st.corner ? '<span class="dc-corner">' + st.corner + '</span>' : '') +
+'<div class="dc-id">' + d.id + '</div>' +
+'<div class="dc-status">' + st.label + '</div>' +
+'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div></button>';
+}).join('');
+sec.innerHTML =
+'<div class="cart-head"><span class="cart-title">🛒 ' + g + '</span>' +
+'<span class="cart-meta">共 ' + devs.length + ' 台・🟢 活躍 ' + ok + '・🔴 閒置 ' + (devs.length - ok) + '・使用率 <b style="color:var(--text)">' + pct + '%</b></span></div>' +
+'<div class="cart-bar"><div class="cart-bar-fill" style="width:' + pct + '%"></div></div>' +
+'<div class="device-grid">' + cards + '</div>';
+wrap.appendChild(sec);
+});
+}
+function openDeviceModal(idx){
+var d = allDevices[idx];
+if(!d) return;
+var st = statusInfo(d);
+document.getElementById('dm-id').textContent = d.id;
+document.getElementById('dm-badge').innerHTML = '<span class="sev-badge sev-' + (st.key === 'ok' ? 'unknown' : st.key) + '" style="' + (st.key === 'ok' ? 'background:rgba(16,185,129,.18);color:#34d399' : '') + '">' + st.label + '</span>';
+document.getElementById('dm-body').innerHTML =
+'歸類單位：<b style="color:var(--text)">' + d.group + '</b><br>' +
+'最後活動：<b style="color:var(--text)">' + (d.lastDate ? d.lastDate.toLocaleString('zh-TW') : '無紀錄') + '</b><br>' +
+'距今：<b style="color:var(--text)">' + whenText(d) + '</b><br>' +
+'本週狀態：<b style="color:var(--text)">' + (d.isPass ? '活躍（本週有使用）' : '閒置（本週未使用，列入今日巡檢）') + '</b>';
+document.getElementById('device-modal').classList.add('open');
+}
+function closeDeviceModal(){ document.getElementById('device-modal').classList.remove('open'); }
+function patrolState(){
+var today = new Date().toLocaleDateString('sv-SE');
+var st = null;
+try { st = JSON.parse(localStorage.getItem('ninan_patrol_v1') || 'null'); } catch(e){}
+if(!st || st.date !== today) st = {date: today, checked: {}, hide: false};
+return st;
+}
+function savePatrol(st){
+try { localStorage.setItem('ninan_patrol_v1', JSON.stringify(st)); } catch(e){}
+}
+function togglePatrol(id, checked){
+var st = patrolState();
+if(checked) st.checked[id] = true; else delete st.checked[id];
+savePatrol(st); renderPatrol(); renderOverview();
+}
+function togglePatrolHide(hide){
+var st = patrolState(); st.hide = hide; savePatrol(st); renderPatrol();
+}
+function renderPatrol(){
+var st = patrolState();
+var idle = allDevices.filter(function(d){ return !d.isPass; });
+var sevRank = {critical:0, bad:1, unknown:2, warn:3};
+idle.sort(function(a,b){
+var ra = sevRank[statusInfo(a).key], rb = sevRank[statusInfo(b).key];
+if(ra !== rb) return ra - rb;
+return (daysAgo(b.lastDate) || 9999) - (daysAgo(a.lastDate) || 9999);
+});
+var doneCount = idle.filter(function(d){ return st.checked[d.id]; }).length;
+document.getElementById('patrol-progress').textContent =
+idle.length ? ('已檢查 ' + doneCount + ' / ' + idle.length + ' 台' + (doneCount === idle.length ? ' 🎉 全部檢查完成！' : '')) : '🎉 本週全部活躍，沒有要巡檢的設備';
+document.getElementById('patrol-hide').checked = !!st.hide;
+var list = document.getElementById('patrol-list');
+if(!idle.length){ list.innerHTML = ''; return; }
+list.innerHTML = idle.filter(function(d){ return !(st.hide && st.checked[d.id]); }).map(function(d){
+var info = statusInfo(d);
+var done = !!st.checked[d.id];
+return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
+'<input type="checkbox" ' + (done ? 'checked' : '') + ' onchange="togglePatrol(\'' + d.id + '\', this.checked)">' +
+'<span class="pr-id">' + d.id + '</span>' +
+'<span class="pr-group">' + d.group + '</span>' +
+'<span class="sev-badge sev-' + info.key + '">' + info.label + '</span>' +
+'<span class="pr-when">' + whenText(d) + (d.lastDate ? '<br>' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</span></label>';
+}).join('') || '<div style="font-size:.8rem;color:var(--text-muted);padding:8px 2px">已檢查的都隱藏了，取消勾選「隱藏已檢查」可看全部。</div>';
+}
+
 function renderGroupFilter(){
 const sel = document.getElementById('group-filter');
 sel.length = 1;
