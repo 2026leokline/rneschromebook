@@ -339,6 +339,9 @@ let CONFIG = {
     {"prefix":"F","label":"F班","kind":"student"},
     {"prefix":"G","label":"G班~for五年級導師","kind":"teacher"}
   ],
+  "overrides": {
+    "iPad-F28": {"label":"音樂教室","kind":"teacher"}
+  },
   "otherLabel": "其他"
 };
 function cfgLow(){ return (CONFIG.thresholds && CONFIG.thresholds.low != null) ? CONFIG.thresholds.low : 50; }
@@ -346,10 +349,26 @@ function cfgCritical(){ return (CONFIG.thresholds && CONFIG.thresholds.critical 
 function cfgNightFull(){ return (CONFIG.thresholds && CONFIG.thresholds.nightFull != null) ? CONFIG.thresholds.nightFull : 80; }
 function cfgStaleHours(){ return (CONFIG.thresholds && CONFIG.thresholds.staleHours != null) ? CONFIG.thresholds.staleHours : 72; }
 function cartLabels(){ return (CONFIG.carts || []).map(function(c){ return c.label; }); }
+function overrideFor(id){
+  var ov = CONFIG.overrides || {};
+  if(ov[id]) return ov[id];
+  var target = String(id).toLowerCase();
+  for(var k in ov){ if(k.toLowerCase() === target) return ov[k]; }
+  return null;
+}
+function overrideLabels(){
+  var labels = [];
+  var ov = CONFIG.overrides || {};
+  Object.keys(ov).forEach(function(k){
+    var label = ov[k] && ov[k].label;
+    if(label && labels.indexOf(label) === -1 && cartLabels().indexOf(label) === -1) labels.push(label);
+  });
+  return labels;
+}
 function ipadOtherLabel(){ return 'iPad ' + (CONFIG.otherLabel || '其他'); }
 function rebuildGroupOrder(){
   GROUP_ORDER = ["三年級","三年級第二車","四年級","潛能班","四年甲班","五年級第一車","五年級第二車","六年級第一車(甲乙)","六年級第二車(丙丁)"]
-    .concat(cartLabels()).concat([ipadOtherLabel(),"五甲老師","五乙老師","五丙老師","五丁老師","五年級導師","資訊組","未知歸類"]);
+    .concat(cartLabels()).concat(overrideLabels()).concat([ipadOtherLabel(),"五甲老師","五乙老師","五丙老師","五丁老師","五年級導師","資訊組","未知歸類"]);
 }
 function applyConfig(){
   rebuildGroupOrder();
@@ -372,6 +391,7 @@ function loadExternalConfig(){
     });
     ['utcOffsetHours','historyDays','otherLabel'].forEach(function(k){ if(ext[k] != null) CONFIG[k] = ext[k]; });
     if(Array.isArray(ext.carts) && ext.carts.length) CONFIG.carts = ext.carts;
+    if(ext.overrides && typeof ext.overrides === 'object' && !Array.isArray(ext.overrides)) CONFIG.overrides = ext.overrides;
     applyConfig();
     if(lastRawData) analyzeData(lastRawData);
   }).catch(function(){ /* 無 config.json 或本機開啟時用內嵌預設，不報錯 */ });
@@ -623,6 +643,8 @@ if(meta.length) h += '<div class="dc-meta">' + meta.join('') + '</div>';
 return h;
 }
 function classifyDevice(id){
+const ov = overrideFor(id);
+if(ov && ov.label) return ov.label;
 if(/^iPad-/i.test(id)){
 const rest = id.slice(5).toUpperCase();
 const carts = CONFIG.carts || [];
@@ -654,9 +676,16 @@ return '未知歸類';
 }
 function cartKindForGroup(group){
 const cart = (CONFIG.carts || []).find(function(c){ return c.label === group; });
-return cart ? cart.kind : null;
+if(cart) return cart.kind;
+const ov = CONFIG.overrides || {};
+for(const k in ov){ if(ov[k] && ov[k].label === group) return ov[k].kind || null; }
+return null;
 }
-function isTeacherDevice(d){ return cartKindForGroup(d.group) === 'teacher'; }
+function isTeacherDevice(d){
+const ov = overrideFor(d.id);
+if(ov) return ov.kind === 'teacher';
+return cartKindForGroup(d.group) === 'teacher';
+}
 function hoursSince(date){
 if(!date) return null;
 return (Date.now() - date.getTime()) / 3600000;
