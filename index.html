@@ -111,6 +111,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .device-card.st-unknown{--card-color:#64748b;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.4)}
 @keyframes critPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.0)}50%{box-shadow:0 0 14px 2px rgba(220,38,38,.55)}}
 .dc-model{font-size:.64rem;color:var(--text-dim);padding-left:4px;margin-top:2px;font-weight:700}
+.dc-user{font-size:.62rem;color:#93c5fd;padding-left:4px;margin-top:2px;font-family:'JetBrains Mono',monospace;word-break:break-all;line-height:1.35}
 .dc-meta{display:flex;align-items:center;gap:6px;padding-left:4px;margin-top:3px;font-size:.64rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;flex-wrap:wrap}
 .wifi-ico{letter-spacing:1px;font-size:.7rem}
 .flag-borrow{background:rgba(59,130,246,.22);color:#93c5fd}.flag-disk{background:rgba(239,68,68,.2);color:#f87171}.flag-aue{background:rgba(245,158,11,.2);color:#fbbf24}
@@ -257,7 +258,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div style="font-size:.9rem;font-weight:700">所有設備明細</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <div class="search-wrap"><span class="search-icon">🔍</span>
-          <input type="text" class="search-input" placeholder="搜尋編號或單位..." oninput="filterDetail(this.value)">
+          <input type="text" class="search-input" placeholder="搜尋編號、單位或學生帳號..." oninput="filterDetail(this.value)">
         </div>
         <select class="filter-select" id="status-filter" onchange="filterDetail()">
           <option value="all">全部狀態</option><option value="ok">🟢 活躍</option><option value="idle">🔴 閒置</option>
@@ -270,7 +271,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
     <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:10px">顯示 <b id="visible-count" style="color:var(--text-dim)">0</b> 筆</div>
     <div class="table-wrap" style="background:var(--surface);border:1px solid var(--border);border-radius:12px">
       <table class="data-table">
-        <thead><tr><th>歸類單位</th><th>設備編號</th><th>最後活動時間</th><th style="text-align:center">狀態</th></tr></thead>
+        <thead><tr><th>歸類單位</th><th>設備編號</th><th>最近使用者帳號</th><th>最後活動時間</th><th style="text-align:center">狀態</th></tr></thead>
         <tbody id="detail-tbody"></tbody>
       </table>
     </div>
@@ -602,6 +603,12 @@ const now = new Date();
 const months = (+m[1]-now.getFullYear())*12 + (+m[2]-(now.getMonth()+1));
 return {label:m[1]+'-'+m[2], monthsLeft:months, warn:months < 12};
 }
+function getRecentUser(row){
+const fields = ['mostRecentUser','Recent User','Recent Users','Last User','lastUser','最近的使用者','最近使用者','使用者帳號','學生帳號'];
+for(const f of fields){ const v = String(row[f] || '').trim(); if(v) return v; }
+for(const k of Object.keys(row)){ if(/recent.*user|last.*user/i.test(k)){ const v = String(row[k] || '').trim(); if(v) return v; } }
+return '';
+}
 function getChromebookInfo(row){
 const model = String(row['model'] || '').trim();
 if(!model && !row['annotatedAssetId']) return null;
@@ -614,7 +621,8 @@ memory:parseUsage(row['memoryUsageByte']),
 wifi:wifiM ? parseInt(wifiM[0],10) : null,
 notes:String(row['annotatedNotes'] || '').trim(),
 aue:aueInfo(row['autoUpdateExpiration']),
-cpu:String(row['cpuUtilizationPercent'] || '').trim()
+cpu:String(row['cpuUtilizationPercent'] || '').trim(),
+user:getRecentUser(row)
 };
 }
 function isDiskFull(d){ return !!(d.cb && d.cb.disk && d.cb.disk.pct > 85); }
@@ -631,6 +639,7 @@ function chromebookCardHtml(d){
 if(!d.cb) return '';
 let h = '';
 if(d.cb.modelShort) h += '<div class="dc-model">💻 ' + escHtml(d.cb.modelShort) + '</div>';
+if(d.user) h += '<div class="dc-user" title="最近使用者帳號">👤 ' + escHtml(d.user) + '</div>';
 if(d.cb.disk){
 const c = diskColor(d.cb.disk.pct);
 h += '<div class="dc-batt"><div class="dc-batt-track"><div class="dc-batt-fill" style="width:' + Math.min(100,d.cb.disk.pct) + '%;background:' + c + '"></div></div>' +
@@ -737,7 +746,7 @@ const isPass =!!(lastDate && lastDate >= mon && lastDate <= fri);
 const group = classifyDevice(id);
 if(!groupData[group]) groupData[group] = {ok:[], idle:[]};
 groupData[group][isPass? 'ok': 'idle'].push(id);
-allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass, battery:getBattery(row), cb:getChromebookInfo(row)});
+allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass, battery:getBattery(row), user:getRecentUser(row), cb:getChromebookInfo(row)});
 });
 renderStats(); renderSummary(); renderOverview(); renderPatrol(); renderDetailTable(allDevices);
 renderGroupFilter(); renderCharts(); generateReport(mon, fri);
@@ -880,6 +889,7 @@ document.getElementById('dm-body').innerHTML =
 '最後活動：<b style="color:var(--text)">' + (d.lastDate ? d.lastDate.toLocaleString('zh-TW') : '無紀錄') + '</b><br>' +
 '距今：<b style="color:var(--text)">' + whenText(d) + '</b><br>' +
 '本週狀態：<b style="color:var(--text)">' + (d.isPass ? '活躍（本週有使用）' : '閒置（本週未使用）') + '</b>' +
+(d.user ? '<br>最近使用者帳號：<b style="color:#93c5fd;font-family:\'JetBrains Mono\',monospace">👤 ' + escHtml(d.user) + '</b>' : '') +
 (isTeacherDevice(d) ? '<br>巡檢：<b style="color:var(--text)">教師機，只顯示、不列入巡檢</b>' : (needsPatrol(d) ? '<br>巡檢：<b style="color:#fbbf24">列入今日巡檢</b>' : '')) +
 (isStale(d) ? '<br>失聯：<b style="color:#fbbf24">📴 超過 ' + cfgStaleHours() + ' 小時未回報</b>' : '') +
 (isNightNotFull(d) ? '<br>夜間充電：<b style="color:#c7d2fe">夜 夜間回報電量未達 ' + cfgNightFull() + '%，可能沒充飽</b>' : '') +
@@ -950,6 +960,7 @@ return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
 (isNightNotFull(d) ? '<span class="sev-badge" style="background:rgba(129,140,248,.25);color:#c7d2fe">夜 未充飽</span>' : '') +
 (isDiskFull(d) ? '<span class="sev-badge sev-bad">💾 磁碟 ' + d.cb.disk.pct + '% 快滿</span>' : '') +
 (d.cb && d.cb.notes ? '<span class="sev-badge" style="background:rgba(59,130,246,.22);color:#93c5fd">📖 借用</span>' : '') +
+(d.user ? '<span class="sev-badge" style="background:rgba(59,130,246,.16);color:#93c5fd;font-family:\'JetBrains Mono\',monospace">👤 ' + escHtml(d.user) + '</span>' : '') +
 '<span class="pr-when">' + whenText(d) + (d.lastDate ? '<br>' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</span></label>';
 }).join('') || '<div style="font-size:.8rem;color:var(--text-muted);padding:8px 2px">已檢查的都隱藏了，取消勾選「隱藏已檢查」可看全部。</div>';
 }
@@ -988,7 +999,7 @@ if(detailGroup!== 'all' && g!== detailGroup) return;
 const rows = grouped[g].filter(d => {
 if(detailStatus === 'ok' &&!d.isPass) return false;
 if(detailStatus === 'idle' && d.isPass) return false;
-if(detailSearch && d.id.toLowerCase().indexOf(detailSearch) < 0 && d.group.toLowerCase().indexOf(detailSearch) < 0) return false;
+if(detailSearch && d.id.toLowerCase().indexOf(detailSearch) < 0 && d.group.toLowerCase().indexOf(detailSearch) < 0 && String(d.user || '').toLowerCase().indexOf(detailSearch) < 0) return false;
 return true;
 });
 if(!rows.length) return;
@@ -998,7 +1009,7 @@ return a.id.localeCompare(b.id, 'zh-TW', {numeric:true});
 });
 const hdr = document.createElement('tr');
 hdr.className = 'group-hdr';
-hdr.innerHTML = '<td colspan="4">' + g + ' (' + grouped[g].length + ' 台・閒置 ' +
+hdr.innerHTML = '<td colspan="5">' + g + ' (' + grouped[g].length + ' 台・閒置 ' +
 grouped[g].filter(x =>!x.isPass).length + ' 台)</td>';
 tbody.appendChild(hdr);
 rows.forEach(d => {
@@ -1007,6 +1018,7 @@ const tr = document.createElement('tr');
 tr.innerHTML =
 '<td style="color:var(--text-muted)">' + d.group + '</td>' +
 '<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#93c5fd">' + d.id + '</td>' +
+'<td style="font-size:.78rem;font-family:\'JetBrains Mono\',monospace;color:#93c5fd;word-break:break-all">' + (d.user ? '👤 ' + escHtml(d.user) : '<span style="color:var(--text-muted)">—</span>') + '</td>' +
 '<td style="font-size:.78rem">' + (d.lastDate? d.lastDate.toLocaleString('zh-TW'): '<span style="color:var(--text-muted)">無紀錄</span>') + '</td>' +
 '<td style="text-align:center"><span class="badge ' + (d.isPass? 'badge-green': 'badge-red') + '">' +
 (d.isPass? '🟢 活躍': '🔴 閒置') + '</span>' +
