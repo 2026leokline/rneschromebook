@@ -150,7 +150,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
           <div id="app-title" style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
-            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:#34d399;font-weight:800">版號 2026-12-22 帳號顯示版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
           </div>
         </div>
       </div>
@@ -604,9 +604,9 @@ const months = (+m[1]-now.getFullYear())*12 + (+m[2]-(now.getMonth()+1));
 return {label:m[1]+'-'+m[2], monthsLeft:months, warn:months < 12};
 }
 function getRecentUser(row){
-const fields = ['mostRecentUser','Recent User','Recent Users','Last User','lastUser','最近的使用者','最近使用者','使用者帳號','學生帳號'];
-for(const f of fields){ const v = String(row[f] || '').trim(); if(v) return v; }
-for(const k of Object.keys(row)){ if(/recent.*user|last.*user/i.test(k)){ const v = String(row[k] || '').trim(); if(v) return v; } }
+const fields = ['mostRecentUser','mostRecentUsers','recentUsers','Recent User','Recent Users','Last User','lastUser','最近的使用者','最近使用者','最近使用者帳號','使用者帳號','學生帳號','使用者'];
+for(const f of fields){ const v = String(row[f] || '').trim(); if(v){ const m = v.match(/[\w.+-]+@[\w-]+\.[\w.-]+/); return m ? m[0] : v.split(/[\s,;]+/)[0]; } }
+for(const k of Object.keys(row)){ if(/recent.*user|last.*user/i.test(k) && !/annotated/i.test(k)){ const v = String(row[k] || '').trim(); if(v){ const m = v.match(/[\w.+-]+@[\w-]+\.[\w.-]+/); return m ? m[0] : v.split(/[\s,;]+/)[0]; } } }
 return '';
 }
 function getChromebookInfo(row){
@@ -639,7 +639,6 @@ function chromebookCardHtml(d){
 if(!d.cb) return '';
 let h = '';
 if(d.cb.modelShort) h += '<div class="dc-model">💻 ' + escHtml(d.cb.modelShort) + '</div>';
-if(d.user) h += '<div class="dc-user" title="最近使用者帳號">👤 ' + escHtml(d.user) + '</div>';
 if(d.cb.disk){
 const c = diskColor(d.cb.disk.pct);
 h += '<div class="dc-batt"><div class="dc-batt-track"><div class="dc-batt-fill" style="width:' + Math.min(100,d.cb.disk.pct) + '%;background:' + c + '"></div></div>' +
@@ -868,7 +867,7 @@ return '<button type="button" class="device-card st-' + st.key + '" onclick="ope
 ((st.corner || isNightNotFull(d)) ? '<span class="dc-corner">' + (st.corner || '夜') + '</span>' : '') +
 '<div class="dc-id">' + d.id + '</div>' +
 '<div class="dc-status">' + st.label + '</div>' +
-'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + flagBadgesHtml(d) + batteryHtml(d) + chromebookCardHtml(d) + '</button>';
+'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + (d.user ? '<div class="dc-user" title="最近使用者帳號">👤 ' + escHtml(d.user) + '</div>' : '') + flagBadgesHtml(d) + batteryHtml(d) + chromebookCardHtml(d) + '</button>';
 }).join('');
 sec.innerHTML =
 '<div class="cart-head"><span class="cart-title">🛒 ' + g + '</span>' +
