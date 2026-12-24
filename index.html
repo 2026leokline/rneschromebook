@@ -7,7 +7,6 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -23,11 +22,11 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .page-wrap{position:relative;z-index:1}
 .topbar{background:linear-gradient(180deg,rgba(13,18,32,.98),rgba(8,11,20,.95));border-bottom:1px solid var(--border);backdrop-filter:blur(16px);position:sticky;top:0;z-index:100}
 .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#3b82f6,#818cf8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 0 20px rgba(59,130,246,.4)}
-.week-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:var(--text-dim);padding:3px 10px;border-radius:999px;font-size:.72rem;font-family:'JetBrains Mono',monospace}
+.week-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#93c5fd;padding:3px 10px;border-radius:999px;font-size:.72rem;font-family:'JetBrains Mono',monospace}
 .nav-wrap{display:flex;gap:2px;background:rgba(17,24,39,.8);border:1px solid var(--border);border-radius:10px;padding:3px;flex-wrap:wrap}
 .tab-btn{padding:6px 16px;border-radius:7px;font-size:.82rem;font-weight:600;color:var(--text-muted);cursor:pointer;border:none;background:none;font-family:'Noto Sans TC',sans-serif;transition:all .2s;white-space:nowrap}
 .tab-btn:hover:not(.active){color:var(--text-dim)}
-.tab-btn.active{background:var(--surface3);color:var(--text-dim);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.tab-btn.active{background:var(--surface3);color:#93c5fd;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;background:rgba(239,68,68,.25);color:#fca5a5;font-size:.6rem;font-weight:900;min-width:16px;height:16px;border-radius:999px;padding:0 4px;margin-left:4px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
 .stat-tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;position:relative;overflow:hidden}
@@ -55,10 +54,10 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .group-hdr td{background:rgba(59,130,246,.07);color:var(--accent2);font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px}
 .table-wrap{max-height:60vh;overflow-y:auto;border-radius:12px}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700}
-.badge-green{background:rgba(16,185,129,.15);color:var(--text-muted)}
+.badge-green{background:rgba(16,185,129,.15);color:#34d399}
 .badge-red{background:rgba(239,68,68,.15);color:#f87171}
 .rule-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
-.device-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--text-dim);padding:2px 7px;border-radius:5px;font-size:.7rem;font-family:'JetBrains Mono',monospace;font-weight:700;margin:2px}
+.device-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:#93c5fd;padding:2px 7px;border-radius:5px;font-size:.7rem;font-family:'JetBrains Mono',monospace;font-weight:700;margin:2px}
 .tag-rm{cursor:pointer;color:rgba(248,113,113,.6)}
 .tag-rm:hover{color:#f87171}
 .dark-input{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'Noto Sans TC',sans-serif;font-size:.85rem;outline:none;width:100%}
@@ -70,7 +69,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .btn-primary{background:var(--accent);color:#fff}
 .btn-primary:hover{background:#60a5fa}
 .btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
-.btn-ghost:hover{border-color:var(--accent);color:var(--text-dim)}
+.btn-ghost:hover{border-color:var(--accent);color:#93c5fd}
 .btn-danger{background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.25);padding:4px 8px;font-size:.72rem}
 .filter-select{background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);padding:7px 10px;border-radius:8px;font-size:.82rem;outline:none;cursor:pointer}
 .report-ta{width:100%;background:var(--bg2);border:1px solid var(--border);color:#6ee7b7;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.8;padding:14px;border-radius:10px;resize:vertical;outline:none;min-height:320px}
@@ -112,10 +111,10 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .device-card.st-unknown{--card-color:#64748b;background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.4)}
 @keyframes critPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.0)}50%{box-shadow:0 0 14px 2px rgba(220,38,38,.55)}}
 .dc-model{font-size:.64rem;color:var(--text-dim);padding-left:4px;margin-top:2px;font-weight:700}
-.dc-user{font-size:.62rem;color:var(--text-dim);padding-left:4px;margin-top:2px;font-family:'JetBrains Mono',monospace;word-break:break-all;line-height:1.35}
+.dc-user{font-size:.62rem;color:#93c5fd;padding-left:4px;margin-top:2px;font-family:'JetBrains Mono',monospace;word-break:break-all;line-height:1.35}
 .dc-meta{display:flex;align-items:center;gap:6px;padding-left:4px;margin-top:3px;font-size:.64rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;flex-wrap:wrap}
 .wifi-ico{letter-spacing:1px;font-size:.7rem}
-.flag-borrow{background:rgba(59,130,246,.22);color:var(--text-dim)}.flag-disk{background:rgba(239,68,68,.2);color:#f87171}.flag-aue{background:rgba(245,158,11,.2);color:#fbbf24}
+.flag-borrow{background:rgba(59,130,246,.22);color:#93c5fd}.flag-disk{background:rgba(239,68,68,.2);color:#f87171}.flag-aue{background:rgba(245,158,11,.2);color:#fbbf24}
 .dc-flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.flag-badge{font-size:.62rem;font-weight:900;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,.2);color:#fbbf24}.flag-stale{background:rgba(100,116,139,.35);color:#cbd5e1}.flag-night{background:rgba(129,140,248,.25);color:#c7d2fe}
 .section-title{font-size:1.05rem;font-weight:900;margin:26px 0 4px}
 .section-sub{font-size:.76rem;color:var(--text-muted);line-height:1.6}
@@ -138,149 +137,59 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .patrol-tools input[type=checkbox]{width:16px;height:16px;accent-color:#3b82f6;cursor:pointer}
 @media(max-width:640px){.device-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.pr-group{min-width:0}}
 @media(max-width:640px){.stat-grid{grid-template-columns:1fr}.tab-btn{font-size:.75rem;padding:5px 10px}}
-/* ===== MUUUUU 風格：中性米灰底＋單一深色錨點、髮絲線、大量留白、大字級落差、圓形母題、莫蘭迪低飽和 ===== */
-:root{
-  --bg:#E9E5DC; --bg2:#EFEAE1; --surface:#F4F1EA; --surface2:#EFEAE1; --surface3:#E3DED2;
-  --border:#CFC8B8; --border2:#B9B09C; --accent:#2B2B28; --accent2:#7A7F72;
-  --green:#8A9B84; --red:#D93A2B; --yellow:#E8862E;
-  --text:#2B2B28; --text-muted:#8B8574; --text-dim:#5C574C;
-  --ink:#23231F; --hair:#C9C2B2;
-}
-body{background:var(--bg);color:var(--text)}
-body::before{background-image:radial-gradient(circle at 88% -6%,transparent 0 180px,var(--hair) 180px 181px,transparent 181px),radial-gradient(circle at -4% 108%,transparent 0 140px,var(--hair) 140px 141px,transparent 141px);background-size:auto}
-.topbar{background:rgba(233,229,220,.92);border-bottom:1px solid var(--hair);backdrop-filter:blur(10px)}
-.logo-icon{width:44px;height:44px;background:var(--ink);border-radius:50%;box-shadow:none;color:#E9E5DC}
-#app-title{font-size:1.7rem!important;letter-spacing:.02em;color:var(--ink)}
-.week-badge{background:transparent;border:1px solid var(--hair);color:var(--text-dim)}
-.nav-wrap{background:transparent;border:1px solid var(--hair);border-radius:999px;padding:4px}
-.tab-btn{border-radius:999px;color:var(--text-muted);font-weight:500}
-.tab-btn.active{background:var(--ink);color:#EFEAE1;box-shadow:none}
-.tab-badge{background:var(--red);color:#fff}
-.stat-grid{gap:0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin:28px 0 36px}
-.stat-tile{background:transparent;border:none;border-right:1px solid var(--hair);border-radius:0;padding:26px 28px}
-.stat-tile:last-child{border-right:none}
-.stat-bar{display:none}
-.stat-label{font-size:.68rem;letter-spacing:.22em;color:var(--text-muted)}
-.stat-num{font-size:4.2rem;font-weight:900;color:var(--ink);letter-spacing:-.03em}
-.upload-zone{background:transparent;border:1px solid var(--hair);border-radius:50% / 12%;border-radius:28px;padding:4rem 2rem}
-.upload-zone:hover,.upload-zone.drag-active{border-color:var(--ink);background:rgba(255,255,255,.25);box-shadow:none}
-.upload-icon{width:96px;height:96px;border:1px solid var(--ink);background:transparent;font-size:2rem}
-.btn{border-radius:999px;padding:10px 22px}
-.btn-primary{background:var(--ink);color:#EFEAE1}
-.btn-primary:hover{background:#3A3A34}
-.btn-ghost{background:transparent;color:var(--text-dim);border:1px solid var(--hair)}
-.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
-.rate-card,.summary-card,.cart-section,.patrol-card,.rule-card{background:transparent;border:none;border-top:1px solid var(--hair);border-radius:0;padding:28px 4px}
-.summary-grid{gap:0 28px}
-.summary-card{border-top:1px solid var(--hair)}
-.summary-card:hover{transform:none}
-.summary-card.all-ok{background:transparent}
-.section-title{font-size:2rem;font-weight:900;letter-spacing:.01em;margin:56px 0 6px;color:var(--ink)}
-.section-sub{font-size:.8rem;color:var(--text-muted);max-width:640px}
-.progress-track{height:2px;background:var(--hair)}
-.progress-fill{background:var(--ink)}
-.cart-bar{height:2px;background:var(--hair)}
-.cart-bar-fill{background:var(--accent2)}
-.cart-title{font-size:1.35rem;font-weight:900;color:var(--ink)}
-.legend-item{background:transparent;border:1px solid var(--hair);color:var(--text-dim)}
-.legend-dot{border-radius:50%}
-/* 正常安靜：莫蘭迪低飽和、髮絲線 */
-.device-grid{gap:10px}
-.device-card{background:rgba(255,255,255,.28);border:1px solid var(--hair);border-radius:18px;padding:14px;box-shadow:none}
-.device-card::before{display:none}
-.device-card:hover{transform:none;box-shadow:none;border-color:var(--ink)}
-.device-card .dc-id{display:inline-block;font-size:1.45rem;font-weight:900;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:1px 12px 2px;margin-bottom:6px;letter-spacing:.01em}
-.device-card .dc-status{color:var(--text-muted);font-weight:500}
-.device-card .dc-when,.dc-model,.dc-meta{color:var(--text-muted)}
-.dc-user{color:var(--text-dim)}
-.device-card.st-ok{--card-color:#8A9B84;background:rgba(255,255,255,.28);border-color:var(--hair)}
-.device-card.st-unknown{--card-color:#A8A294;background:transparent;border-color:var(--hair)}
-/* 異常飽和跳色＋粗框 */
-.device-card.st-warn{--card-color:#E8862E;background:#FFF3E4;border:3px solid #E8862E}
-.device-card.st-bad{--card-color:#D93A2B;background:#FDECE8;border:3px solid #D93A2B}
-.device-card.st-critical{--card-color:#D93A2B;background:#D93A2B;border:3px solid #8F1D12;color:#fff;animation:none}
-.device-card.st-critical .dc-id{color:#fff;border-color:#fff}
-.device-card.st-critical .dc-status,.device-card.st-critical .dc-when,.device-card.st-critical .dc-user,.device-card.st-critical .dc-model,.device-card.st-critical .dc-meta{color:#FFE3DC}
-.device-card .dc-corner{border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff}
-.flag-badge{background:transparent;border:1px solid currentColor}
-.flag-disk{color:#D93A2B}.flag-aue{color:#E8862E}.flag-borrow{color:var(--text-dim)}.flag-stale{color:#fff;background:#8B8574}.flag-night{color:var(--text-dim)}
-.dc-batt-track{height:3px;background:var(--hair)}
-.patrol-row{background:transparent;border:none;border-bottom:1px solid var(--hair);border-radius:0;padding:16px 4px}
-.patrol-row input[type=checkbox]{accent-color:var(--ink);width:22px;height:22px;border-radius:50%}
-.pr-id{font-size:1.3rem;color:var(--ink)}
-.sev-warn{background:transparent;border:2px solid #E8862E;color:#C96A14}
-.sev-bad{background:transparent;border:2px solid #D93A2B;color:#D93A2B}
-.sev-critical{background:#D93A2B;color:#fff}
-.sev-unknown{background:transparent;border:1px solid var(--hair);color:var(--text-muted)}
-.data-table th{background:transparent;color:var(--text-muted);border-bottom:1px solid var(--ink);letter-spacing:.18em}
-.data-table td{border-bottom:1px solid var(--hair);color:var(--text-dim)}
-.data-table tr:hover td{background:rgba(255,255,255,.3)}
-.group-hdr td{background:transparent;color:var(--ink);font-size:.95rem;letter-spacing:.12em;border-bottom:1px solid var(--hair)}
-.badge-green{background:transparent;border:1px solid #8A9B84;color:#66755F}
-.badge-red{background:#D93A2B;color:#fff}
-.search-input,.filter-select,.dark-input{background:transparent;border:1px solid var(--hair);color:var(--text);border-radius:999px}
-.report-ta{background:transparent;border:1px solid var(--hair);color:var(--text-dim)}
-.modal-overlay{background:rgba(43,43,40,.45)}
-.modal-box{background:var(--surface);border:1px solid var(--hair);border-radius:28px}
-#toast{background:var(--ink);color:#EFEAE1;border:none}
-.device-tag{background:transparent;border:1px solid var(--hair);color:var(--text-dim);border-radius:999px}
-@media(max-width:640px){.stat-num{font-size:2.6rem}.section-title{font-size:1.5rem}#app-title{font-size:1.25rem!important}.upload-zone{padding:2.5rem 1.2rem}}
 
-/* 週報視覺化 */
-.rv-hero{display:flex;align-items:center;gap:36px;flex-wrap:wrap;padding:12px 0 32px;border-bottom:1px solid var(--hair)}
-.rv-ring{width:168px;height:168px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
-.rv-ring-in{width:132px;height:132px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.rv-pct{font-size:2.6rem;font-weight:900;color:var(--ink);line-height:1;font-family:'JetBrains Mono',monospace}
-.rv-pct-lbl{font-size:.66rem;letter-spacing:.22em;color:var(--text-muted);margin-top:6px}
-.rv-headline{font-size:1.9rem;font-weight:900;color:var(--ink);line-height:1.35}
-.rv-sub{font-size:.85rem;color:var(--text-muted);margin-top:8px;line-height:1.8}
-.rv-alert{border:3px solid #D93A2B;background:#FDECE8;border-radius:20px;padding:20px 24px;margin:28px 0 8px}
-.rv-alert-title{font-size:1.25rem;font-weight:900;color:#B02A1D}
-.rv-row{display:grid;grid-template-columns:170px 1fr 92px;gap:18px;align-items:center;padding:16px 2px;border-bottom:1px solid var(--hair)}
-.rv-group{font-weight:900;color:var(--ink);font-size:1rem}
-.rv-group small{display:block;font-weight:500;color:var(--text-muted);font-size:.7rem;margin-top:2px}
-.rv-bar{height:10px;background:var(--surface3);border-radius:999px;overflow:hidden}
-.rv-bar-fill{height:100%;background:#8A9B84;border-radius:999px}
-.rv-bar-fill.warn{background:#E8862E}.rv-bar-fill.bad{background:#D93A2B}
-.rv-count{font-family:'JetBrains Mono',monospace;font-weight:900;text-align:right;color:var(--ink)}
-.rv-count small{display:block;font-weight:500;color:var(--text-muted);font-size:.66rem}
-.rv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px 188px}
-.rv-chip{font-family:'JetBrains Mono',monospace;font-weight:900;font-size:.78rem;border:2px solid #D93A2B;color:#B02A1D;border-radius:999px;padding:2px 11px;background:#fff8f5}
-.rv-chip.warn{border-color:#E8862E;color:#C96A14;background:#fffaf2}
-.rv-okline{padding:20px 2px;border-bottom:1px solid var(--hair);color:var(--text-dim);font-size:.9rem;line-height:2}
-.rv-okline b{color:var(--ink)}
-@media(max-width:640px){.rv-row{grid-template-columns:110px 1fr 70px;gap:10px}.rv-chips{margin-left:0}.rv-headline{font-size:1.4rem}}
-
-/* 截圖週報卡：自成一張圖，標題/日期/結論齊全 */
-#report-visual{background:#F7F4ED;border:1px solid var(--hair);border-radius:28px;padding:40px 44px}
-.rv-title{font-size:.72rem;letter-spacing:.3em;color:var(--text-muted);margin-bottom:10px}
-.rv-main-title{font-size:2.4rem;font-weight:900;color:var(--ink);line-height:1.25}
-.rv-date{font-size:.85rem;color:var(--text-muted);margin:10px 0 28px}
-.rv-foot{margin-top:32px;padding-top:18px;border-top:1px solid var(--hair);font-size:.75rem;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-@media(max-width:640px){#report-visual{padding:26px 20px}.rv-main-title{font-size:1.7rem}}
-/* MUUUUU 實站校正：暖灰底 #EFEFED、白卡片、深青錨點 #335C6B、框架退後內容出色 */
-:root{--bg:#EFEFED;--bg2:#F5F5F2;--surface:#FFFFFF;--surface2:#FFFFFF;--surface3:#E4E4DF;--border:#D8D8D2;--border2:#C4C4BC;--accent:#335C6B;--accent2:#7A8B8F;--ink:#335C6B;--hair:#D8D8D2;--text:#222222;--text-dim:#4A4A46;--text-muted:#7C7C74}
+/* 充電車邏輯改版 2026-12-24：基底留白安靜、異常跳出來 */
+:root{--bg:#F4F1EC;--bg2:#FBFAF7;--surface:#FBFAF7;--surface2:#F7F4EE;--surface3:#E9E3D8;--border:#DDD8CF;--border2:#C9C2B4;--accent:#5F7A82;--accent2:#5F7A82;--green:#7D9B76;--red:#C0392B;--yellow:#D58800;--text:#3A4148;--text-muted:#7A7568;--text-dim:#5A6058}
 body::before{display:none}
-.topbar{background:rgba(239,239,237,.94);border-top:2px dotted #B9B9B0}
-.logo-icon{background:#335C6B;border-radius:10px}
-.tab-btn.active{background:#335C6B;color:#fff}
-.stat-grid{margin:20px 0 24px}
-.stat-num{font-size:3.2rem;color:#222}
-.upload-zone{background:#fff;border:2px dotted #B9B9B0;border-radius:16px;padding:3rem 2rem}
-.upload-zone:hover,.upload-zone.drag-active{border-color:#335C6B}
-.upload-icon{width:72px;height:72px;border:1px solid #335C6B;color:#335C6B}
-.btn-primary{background:#335C6B}
-.btn-primary:hover{background:#264652}
-.section-title{font-size:1.6rem;margin:36px 0 6px;color:#222}
-.rate-card,.summary-card,.cart-section,.patrol-card,.rule-card{background:#fff;border:1px solid #D8D8D2;border-radius:12px;padding:20px;margin-bottom:16px}
-.summary-grid{gap:14px}
-.device-card{background:#fff;border:1px solid #D8D8D2;border-radius:12px}
-.device-card .dc-id{border-color:#222;color:#222;font-size:1.3rem}
-.device-card.st-ok{background:#fff}
-#report-visual{background:#fff;border:1px solid #D8D8D2}
-.rv-ring-in{background:#fff}
-.rv-date{display:inline-block;border:1px solid #B9B9B0;border-radius:999px;padding:4px 16px}
-.week-badge{border-radius:999px}
+.topbar{background:rgba(244,241,236,.88);border-bottom:1px solid var(--border)}
+.logo-icon{background:#5F7A82;box-shadow:none;border-radius:50%}
+.week-badge{background:transparent;border-color:var(--border);color:var(--accent)}
+.nav-wrap{background:transparent;border-color:var(--border);border-radius:999px}
+.tab-btn{border-radius:999px}
+.tab-btn.active{background:#5F7A82;color:#fff;box-shadow:none}
+.stat-tile,.rate-card,.summary-card,.cart-section,.rule-card{box-shadow:none;border-radius:16px}
+.stat-num{font-size:2.8rem;font-variant-numeric:tabular-nums}
+.section-title{font-size:1.6rem;letter-spacing:.01em}
+.cart-title{font-size:1.25rem}
+.device-card{border-radius:14px;background:#FBFAF7}
+.device-card:hover{box-shadow:0 6px 18px rgba(58,65,72,.10)}
+.device-card.st-ok{--card-color:#8AA884;background:#F3F5EF;border-color:#D8DECF}
+.device-card.st-warn{--card-color:#B96A00;background:#FFF3D6;border:2px solid #D58800;outline:2px solid #F0B429;outline-offset:1px}
+.device-card.st-bad{--card-color:#B42318;background:#FFE3DE;border:2px solid #C0392B;outline:2px solid #E4573D;outline-offset:1px}
+.device-card.st-critical{--card-color:#8F1D12;background:#FFD6D0;border:2px solid #8F1D12;outline:3px solid #C0392B;outline-offset:1px}
+.device-card.st-unknown{--card-color:#526166;background:#ECEEF0;border:2px dashed #526166}
+.device-card .dc-corner{color:#fff}
+.device-card.st-ok .dc-corner{background:#8AA884}
+.dc-user{color:#5F7A82}
+.badge-green{background:#E4EBDD;color:#4C6B45}
+.badge-red{background:#C0392B;color:#fff}
+.patrol-card{background:#FFF8E8;border:2px solid #D58800}
+.patrol-row{background:#FBFAF7}
+.sev-warn{background:#D58800;color:#fff}
+.sev-bad{background:#C0392B;color:#fff}
+.report-ta{background:#FBFAF7;color:#3A4148}
+.modal-overlay{background:rgba(58,65,72,.45)}
+#toast{background:#3A4148;color:#FBFAF7}
+
+/* 平板編號強化 2026-12-24 */
+.device-tag{background:#DCE9EC;border:2px solid #5F7A82;color:#24414A;font-size:.92rem;font-weight:900;padding:5px 10px;border-radius:8px;letter-spacing:.03em}
+.tag-rm{color:#C0392B;font-weight:900}
+.rule-card h3,.rule-card .group-name{color:#24414A}
+.dc-id{font-size:1.25rem!important}
+.pr-id{font-size:1.15rem}
+
+/* 雙來源上傳 2026-12-24 */
+.source-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.source-grid{grid-template-columns:1fr}}
+.source-card{background:#FBFAF7;border:2px dashed var(--border2);border-radius:16px;padding:18px;text-align:center;cursor:pointer;transition:border-color .2s}
+.source-card:hover,.source-card.drag-active{border-color:#5F7A82;background:#F1F4F1}
+.source-card.has-data{border-style:solid;border-color:#8AA884}
+.source-title{font-size:1.05rem;font-weight:900}
+.source-meta{font-size:.78rem;color:var(--text-muted);margin-top:6px;line-height:1.6;font-variant-numeric:tabular-nums}
+.source-clear{margin-top:10px}
+/* 手繪主視覺預留位置（原圖尚未提供，勿用外部圖替代）：拿到原圖後設定 background-image，contain 不裁切、滿版寬度、blend 融入米灰底 */
+.hero-art{width:100%;background-size:contain;background-position:center;background-repeat:no-repeat;background-blend-mode:multiply;mix-blend-mode:multiply}
+.hero-art.has-art{min-height:220px;margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -294,7 +203,7 @@ body::before{display:none}
           <div id="app-title" style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
-            <span id="school-team" style="font-size:.7rem;color:var(--text-dim);font-weight:700"></span><span style="font-size:.7rem;color:var(--text-muted);font-weight:800">版號 2026-12-24 MUUUUU 實站校正版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:#34d399;font-weight:800">版號 2026-12-22 帳號顯示版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
           </div>
         </div>
       </div>
@@ -315,23 +224,25 @@ body::before{display:none}
       <div class="stat-tile"><div class="stat-bar" style="background:var(--green)"></div><div class="stat-label">本週活躍</div><div class="stat-num" id="s-ok" style="color:var(--green)">—</div></div>
       <div class="stat-tile"><div class="stat-bar" style="background:var(--red)"></div><div class="stat-label">本週閒置</div><div class="stat-num" id="s-idle" style="color:var(--red)">—</div></div>
     </div>
-    <div id="drop-zone" class="upload-zone">
-      <input type="file" id="csv-input-chromebook" accept=".csv" class="hidden" onchange="handleUpload(event,'chromebook')">
-      <input type="file" id="csv-input-ipad" accept=".csv" class="hidden" onchange="handleUpload(event,'ipad')">
-      <div class="upload-icon">📂</div>
-      <p style="font-size:1rem;font-weight:700">點擊或拖曳 CSV 至此</p>
-      <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">支援 Chromebook（含 PolicySync）與 iPad 匯出格式，雙檔獨立儲存、互不覆蓋</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
-        <button type="button" class="btn btn-primary" onclick="document.getElementById('csv-input-chromebook').click()">💻 上傳 Chromebook CSV</button>
-        <button type="button" class="btn btn-primary" onclick="document.getElementById('csv-input-ipad').click()">📱 上傳 iPad CSV</button>
+    <!-- 手繪主視覺預留：原圖未提供前保持空白，不使用外部圖片 -->
+    <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+    <div class="source-grid">
+      <div id="drop-chromebook" class="source-card" onclick="document.getElementById('csv-chromebook').click()">
+        <input type="file" id="csv-chromebook" accept=".csv" class="hidden" onchange="handleUpload(event,'chromebook')">
+        <div class="upload-icon">💻</div>
+        <p class="source-title">Chromebook CSV</p>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">點擊或拖曳上傳（獨立保存，不覆蓋 iPad）</p>
+        <p class="source-meta" id="meta-chromebook">尚未匯入</p>
+        <button type="button" class="btn btn-ghost source-clear" id="clear-chromebook" style="display:none" onclick="event.stopPropagation();clearSource('chromebook')">清除 Chromebook 資料</button>
       </div>
-      <p id="fname-chromebook" style="font-size:.78rem;color:var(--accent);margin-top:10px;font-family:'JetBrains Mono',monospace">Chromebook：尚未匯入</p>
-      <p id="fname-ipad" style="font-size:.78rem;color:var(--accent);margin-top:4px;font-family:'JetBrains Mono',monospace">iPad：尚未匯入</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">
-        <button type="button" class="btn btn-ghost" onclick="clearSource('chromebook')">清除 Chromebook 資料</button>
-        <button type="button" class="btn btn-ghost" onclick="clearSource('ipad')">清除 iPad 資料</button>
+      <div id="drop-ipad" class="source-card" onclick="document.getElementById('csv-ipad').click()">
+        <input type="file" id="csv-ipad" accept=".csv" class="hidden" onchange="handleUpload(event,'ipad')">
+        <div class="upload-icon">📱</div>
+        <p class="source-title">iPad CSV</p>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">點擊或拖曳上傳（獨立保存，不覆蓋 Chromebook）</p>
+        <p class="source-meta" id="meta-ipad">尚未匯入</p>
+        <button type="button" class="btn btn-ghost source-clear" id="clear-ipad" style="display:none" onclick="event.stopPropagation();clearSource('ipad')">清除 iPad 資料</button>
       </div>
-      <p id="fname" style="font-size:.78rem;color:var(--text-muted);margin-top:8px"></p>
     </div>
     <div id="results-wrap" style="display:none;margin-top:20px">
       <div class="rate-card">
@@ -435,10 +346,8 @@ body::before{display:none}
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
         <div style="font-size:.9rem;font-weight:700">📄 本週設備使用週報</div>
-        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="downloadReportImage()">🖼️ 下載週報圖片（傳給老師）</button><button class="btn btn-ghost" onclick="copyReport()">📋 複製文字</button></span>
+        <button class="btn btn-ghost" onclick="copyReport()">📋 複製文字</button>
       </div>
-      <div id="report-visual"></div>
-      <div style="font-size:.72rem;letter-spacing:.22em;color:var(--text-muted);margin:36px 0 10px">文字版（複製貼上用）</div>
       <textarea id="report-ta" class="report-ta" readonly></textarea>
     </div>
   </div>
@@ -500,7 +409,8 @@ let CONFIG = {
   "overrides": {
     "iPad-F28": {"label":"音樂教室","kind":"teacher"}
   },
-  "otherLabel": "其他"
+  "otherLabel": "其他",
+  "nameLookupUrl": ""
 };
 function cfgLow(){ return (CONFIG.thresholds && CONFIG.thresholds.low != null) ? CONFIG.thresholds.low : 50; }
 function cfgCritical(){ return (CONFIG.thresholds && CONFIG.thresholds.critical != null) ? CONFIG.thresholds.critical : 20; }
@@ -548,6 +458,7 @@ function loadExternalConfig(){
       if(ext[k] && typeof ext[k] === 'object') CONFIG[k] = Object.assign({}, CONFIG[k], ext[k]);
     });
     ['utcOffsetHours','historyDays','otherLabel','nameLookupUrl'].forEach(function(k){ if(ext[k] != null) CONFIG[k] = ext[k]; });
+    if(ext.appsScriptUrl) CONFIG.nameLookupUrl = ext.appsScriptUrl;
     if(Array.isArray(ext.carts) && ext.carts.length) CONFIG.carts = ext.carts;
     if(ext.overrides && typeof ext.overrides === 'object' && !Array.isArray(ext.overrides)) CONFIG.overrides = ext.overrides;
     applyConfig();
@@ -556,10 +467,10 @@ function loadExternalConfig(){
 }
 let GROUP_ORDER = []; rebuildGroupOrder();
 let RULES = {}, allDevices = [], groupData = {}, lastRawData = null;
-/* 雙來源獨立儲存：後入檔案只更新對應來源，絕不覆蓋另一份 */
+/* 雙來源獨立保存：後入檔案只更新對應來源，絕不覆蓋另一份 */
 const sourceData = { chromebook: new Map(), ipad: new Map() };
-const sourceMeta = { chromebook: {file:'', time:null, count:0}, ipad: {file:'', time:null, count:0} };
-const nameCache = new Map(); /* Apps Script 姓名查詢前端記憶體快取（名冊不進前端） */
+const sourceMeta = { chromebook:{fileName:'',importedAt:null,count:0}, ipad:{fileName:'',importedAt:null,count:0} };
+const nameCache = new Map(); /* Apps Script 姓名查詢記憶體快取，不落地、不含名冊 */
 let barChart, doughnutChart, rateChart;
 let detailSearch = '', detailStatus = 'all', detailGroup = 'all';
 
@@ -569,15 +480,18 @@ const saved = localStorage.getItem('ninan_v2026_rules_v4');
 RULES = saved? JSON.parse(saved): deepClone(DEFAULT_RULES);
 } catch(e){ RULES = deepClone(DEFAULT_RULES);}
 applyConfig(); loadExternalConfig(); updateHeader(); renderRules(); calcWeek();
-const dz = document.getElementById('drop-zone');
-if(dz){
+['chromebook','ipad'].forEach(function(type){
+const dz = document.getElementById('drop-' + type);
+if(!dz) return;
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-active');});
 dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
 dz.addEventListener('drop', e => {
 e.preventDefault(); dz.classList.remove('drag-active');
-Array.from(e.dataTransfer.files || []).forEach(f => parseCSV(f, null));
+const f = e.dataTransfer.files[0];
+if(f) parseCSV(f, type);
 });
-}
+});
+renderSourceMeta();
 })();
 
 function deepClone(o){ return JSON.parse(JSON.stringify(o));}
@@ -619,7 +533,7 @@ card.className = 'rule-card';
 const eid = encG(g);
 card.innerHTML =
 '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-'<span style="font-size:.82rem;font-weight:700;color:var(--text-dim)">' + g + '</span>' +
+'<span style="font-size:.82rem;font-weight:700;color:#93c5fd">' + g + '</span>' +
 '<button class="btn btn-danger" onclick="deleteGroup(\'' + esc(g) + '\')">✕ 刪除</button></div>' +
 '<div id="tags-' + eid + '" style="display:flex;flex-wrap:wrap;min-height:26px;margin-bottom:8px"></div>' +
 '<div style="display:flex;gap:6px">' +
@@ -679,156 +593,210 @@ document.getElementById('m-name').value = '';
 document.getElementById('m-ids').value = '';
 toast('✅ 新增群組「' + name + '」(' + ids.length + ' 台)');
 }
-function handleUpload(e, source){
+function handleUpload(e, type){
 const f = e.target.files[0];
-if(f) parseCSV(f, source);
+if(f) parseCSV(f, type);
 e.target.value = '';
 }
-function parseCSV(file, source){
-Papa.parse(file, { header: true, skipEmptyLines: true, complete: r => ingestData(r.data, source, file.name)});
+function cleanKey(k){ return String(k == null ? '' : k).replace(/^\uFEFF/, '').trim(); }
+function pickField(row, names){
+const keys = Object.keys(row);
+for(const n of names){
+for(const k of keys){
+if(cleanKey(k).toLowerCase() === n.toLowerCase()){
+const v = row[k];
+if(v !== null && v !== undefined && String(v).trim() !== '') return String(v).trim();
 }
-/* 統一解析器：移除 UTF-8 BOM、欄位名稱正規化（雙欄位名稱對應） */
-function normalizeRow(row){
-const out = {};
-Object.keys(row || {}).forEach(function(k){
-const key = String(k).replace(/^\uFEFF/, '').trim();
-out[key] = row[k];
-});
-return out;
 }
-function detectSource(rows){
-const keys = rows.length ? Object.keys(rows[0]) : [];
-if(keys.indexOf('annotatedAssetId') >= 0 || keys.indexOf('mostRecentUser') >= 0 || keys.indexOf('mostRecentActivity') >= 0) return 'chromebook';
-if(keys.indexOf('Display Name') >= 0 || keys.indexOf('Serial Number') >= 0 || keys.indexOf('裝置名稱') >= 0) return 'ipad';
-return null;
 }
-function pickField(row, fields){
-for(const f of fields){ const v = String(row[f] == null ? '' : row[f]).trim(); if(v) return v; }
 return '';
 }
-function ingestData(data, source, fileName){
-const rows = (data || []).map(normalizeRow).filter(r => Object.keys(r).some(k => String(r[k] || '').trim() !== ''));
-const src = source || detectSource(rows);
-if(!src){ toast('⚠️ 無法辨識 CSV 來源，請由對應上傳區上傳'); return; }
-const r = weekRange(), mon = r.mon, fri = r.fri;
-const map = new Map();
-rows.forEach(row => {
-const id = getDeviceId(row);
-if(!id) return;
-const serial = pickField(row, ['serialNumber','Serial Number','序號','Serial']);
-const assetId = pickField(row, ['annotatedAssetId','裝置名稱','資產編號','Display Name']) || id;
-const lastDate = getLastDate(row);
-const isPass = !!(lastDate && lastDate >= mon && lastDate <= fri);
-const dev = {
-id:id, group:classifyDevice(id), lastDate:lastDate, isPass:isPass,
-battery:getBattery(row),
-user: src === 'chromebook' ? getRecentUser(row) : '',
-cb: src === 'chromebook' ? getChromebookInfo(row) : null,
-deviceType:src, source:src, serialNumber:serial, annotatedAssetId:assetId,
-model: pickField(row, ['model','型號','Model','裝置型號'])
+function detectSourceType(rows){
+const keys = rows.length ? Object.keys(rows[0]).map(function(k){ return cleanKey(k).toLowerCase(); }) : [];
+if(keys.indexOf('annotatedassetid') >= 0 || keys.indexOf('mostrecentuser') >= 0) return 'chromebook';
+return 'ipad';
+}
+function parseCSV(file, type){
+const reader = new FileReader();
+reader.onload = function(){
+const text = String(reader.result || '').replace(/^\uFEFF/, '');
+Papa.parse(text, { header: true, skipEmptyLines: true,
+transformHeader: function(h){ return cleanKey(h); },
+complete: function(r){
+const src = type || detectSourceType(r.data);
+ingestSource(src, r.data, file.name);
+}});
 };
-map.set(serial || assetId || id, dev);
+reader.readAsText(file, 'UTF-8');
+}
+function normalizeRow(row, type){
+const id = type === 'ipad'
+? (getDeviceId({'Display Name': pickField(row,['裝置名稱','Display Name','Device Name','Name','資產編號','annotatedAssetId']), 'annotatedAssetId': pickField(row,['資產編號','annotatedAssetId'])}))
+: getDeviceId(row);
+if(!id) return null;
+const serialNumber = pickField(row,['serialNumber','Serial Number','序號','Serial']);
+const annotatedAssetId = pickField(row,['annotatedAssetId','資產編號']) || id;
+const model = pickField(row,['model','Model','型號']);
+const status = pickField(row,['status','Status','狀態','完成狀態']);
+const doneRaw = pickField(row,['isCompleted','已歸還','達標']);
+const isCompleted = doneRaw === 'true' || doneRaw === 'TRUE' || doneRaw === '是' || /已完成|已歸還|達標/.test(status);
+return {
+id:id, group:classifyDevice(id), lastDate:getLastDate(row), isPass:false,
+battery:getBattery(row),
+user: type === 'chromebook' ? getRecentUser(row) : '', /* iPad 使用者欄位空：顯示裝置代碼，不偽造 */
+userName:'',
+cb: type === 'chromebook' ? getChromebookInfo(row) : null,
+deviceType:type, source:type, serialNumber:serialNumber,
+annotatedAssetId:annotatedAssetId, model:model,
+status:status, isCompleted:isCompleted
+};
+}
+function ingestSource(type, rows, fileName){
+const map = new Map();
+(rows || []).forEach(function(row){
+const d = normalizeRow(row, type);
+if(!d) return;
+map.set(d.serialNumber || d.annotatedAssetId || d.id, d);
 });
-sourceData[src] = map;
-sourceMeta[src] = {file:fileName || '', time:new Date(), count:map.size};
-updateSourceStatus();
+sourceData[type] = map; /* 只取代該來源，另一來源原封不動 */
+sourceMeta[type] = { fileName:fileName || '', importedAt:new Date(), count:map.size };
+renderSourceMeta();
 rebuildFromSources();
-toast('✅ ' + (src === 'chromebook' ? 'Chromebook' : 'iPad') + ' 匯入完成：' + map.size + ' 台（另一來源資料保留）');
+toast('✅ ' + (type === 'chromebook' ? 'Chromebook' : 'iPad') + ' 已匯入 ' + map.size + ' 台（另一來源保留不變）');
 }
-function clearSource(source){
-sourceData[source] = new Map();
-sourceMeta[source] = {file:'', time:null, count:0};
-updateSourceStatus();
+function clearSource(type){
+sourceData[type] = new Map();
+sourceMeta[type] = { fileName:'', importedAt:null, count:0 };
+renderSourceMeta();
 rebuildFromSources();
-toast('🗑️ 已清除 ' + (source === 'chromebook' ? 'Chromebook' : 'iPad') + ' 資料，另一來源維持不變');
+toast('🗑 已清除 ' + (type === 'chromebook' ? 'Chromebook' : 'iPad') + ' 資料（另一來源保留不變）');
 }
-function updateSourceStatus(){
-['chromebook','ipad'].forEach(function(src){
-const el = document.getElementById('fname-' + src);
-if(!el) return;
-const m = sourceMeta[src];
-el.textContent = (src === 'chromebook' ? 'Chromebook：' : 'iPad：') + (m.time ? ('📄 ' + m.file + '・' + m.count + ' 台・匯入 ' + m.time.toLocaleString('zh-TW')) : '尚未匯入');
+function renderSourceMeta(){
+['chromebook','ipad'].forEach(function(type){
+const meta = sourceMeta[type];
+const el = document.getElementById('meta-' + type);
+const card = document.getElementById('drop-' + type);
+const btn = document.getElementById('clear-' + type);
+if(el) el.innerHTML = meta.importedAt
+? ('📄 ' + escHtml(meta.fileName) + '<br>匯入時間：' + meta.importedAt.toLocaleString('zh-TW') + '・共 <b>' + meta.count + '</b> 台')
+: '尚未匯入';
+if(card) card.classList.toggle('has-data', !!meta.importedAt);
+if(btn) btn.style.display = meta.importedAt ? '' : 'none';
 });
 }
-/* 前端合併與去重：以 serialNumber 為主鍵，退回 annotatedAssetId；不更動原始容器 */
 function mergeDevices(){
 const merged = new Map();
-['chromebook','ipad'].forEach(function(src){
-sourceData[src].forEach(function(dev){
-const key = dev.serialNumber || dev.annotatedAssetId || dev.id;
-if(!merged.has(key)) merged.set(key, dev);
+['chromebook','ipad'].forEach(function(type){
+sourceData[type].forEach(function(d){
+const key = d.serialNumber || d.annotatedAssetId || d.id;
+if(!merged.has(key)){ merged.set(key, Object.assign({}, d)); return; }
+const prev = merged.get(key); /* 同序號跨來源去重：保留帳號/Chromebook 資訊，補 iPad 電量與較新時間 */
+if(prev.battery == null && d.battery != null) prev.battery = d.battery;
+if(!prev.user && d.user) prev.user = d.user;
+if(!prev.cb && d.cb) prev.cb = d.cb;
+if(d.lastDate && (!prev.lastDate || d.lastDate > prev.lastDate)) prev.lastDate = d.lastDate;
+prev.isCompleted = !!(prev.isCompleted || d.isCompleted);
 });
 });
 return Array.from(merged.values());
 }
-/* 自訂班級／單位權重（防呆：先判斷四年甲班，再判斷一般四年級） */
-function groupWeight(name){
-const g = String(name || '');
-if(g.indexOf('四年甲班') >= 0) return 7;
-if(g.indexOf('音樂教室') >= 0) return 8;
-if(g.indexOf('潛能班') >= 0) return 9;
-if(g.indexOf('資訊組') >= 0) return 6;
-if(/六年級|六甲|六乙|六丙|六丁|^6|E班|F班/.test(g)) return 0;
-if(/五年級|五甲|五乙|五丙|五丁|^5|G班/.test(g)) return 1;
-if(/四年級|四甲|四乙|四丙|四丁|^4/.test(g)) return 2;
-if(/三年級|三甲|三乙|三丙|三丁|^3/.test(g)) return 3;
-if(/二年級|二甲|二乙|二丙|二丁|^2/.test(g)) return 4;
-if(/一年級|一甲|一乙|一丙|一丁|^1/.test(g)) return 5;
+/* 自訂班級/單位權重：先判「四年甲班」，再判一般四年級前綴，避免誤歸類 */
+function unitWeight(name){
+const n = String(name || '');
+if(n.indexOf('四年甲班') >= 0) return 7;
+if(n.indexOf('音樂教室') >= 0) return 8;
+if(n.indexOf('潛能班') >= 0) return 9;
+if(n.indexOf('資訊組') >= 0) return 6;
+if(/六年級|6年級|六年|六[甲乙丙丁]|^6[\s\-_]/.test(n)) return 0;
+if(/五年級|5年級|五年|五[甲乙丙丁]|^5[\s\-_]/.test(n)) return 1;
+if(/四年級|4年級|四年|四[乙丙丁]|^4[\s\-_]/.test(n)) return 2;
+if(/三年級|3年級|三年|三[甲乙丙丁]|^3[\s\-_]/.test(n)) return 3;
+if(/二年級|2年級|二年|二[甲乙丙丁]|^2[\s\-_]/.test(n)) return 4;
+if(/一年級|1年級|一年|一[甲乙丙丁]|^1[\s\-_]/.test(n)) return 5;
 return 10;
 }
-function isCompletedRow(row, groupCompleted){
-if(row.isCompleted === true) return true;
-const st = String(row.status || '');
-if(st === '已完成' || st === '已歸還' || st === '達標') return true;
-return !!(groupCompleted && groupCompleted[row.group]);
+function rowCompleted(r){
+if(!r) return false;
+if(r.isCompleted === true) return true;
+if(/已完成|已歸還|達標/.test(String(r.status || ''))) return true;
+if(Array.isArray(r.devices) && r.devices.length) return r.devices.every(function(d){ return d.isPass || d.isCompleted; });
+return false;
 }
-/* 完成狀態優先分群＋自訂排序（穩定次排序 zh-Hant） */
 function sortDisplayRows(rows){
-const byGroup = {};
-rows.forEach(function(d){ (byGroup[d.group] = byGroup[d.group] || []).push(d); });
-const groupCompleted = {};
-Object.keys(byGroup).forEach(function(g){
-groupCompleted[g] = byGroup[g].length > 0 && byGroup[g].every(function(d){ return d.isPass; });
-});
-return rows.slice().sort(function(a,b){
-const ca = isCompletedRow(a, groupCompleted) ? 0 : 1;
-const cb2 = isCompletedRow(b, groupCompleted) ? 0 : 1;
-if(ca !== cb2) return ca - cb2;
-const wa = groupWeight(a.group), wb = groupWeight(b.group);
+return (rows || []).slice().sort(function(a,b){
+const ca = rowCompleted(a) ? 0 : 1, cb = rowCompleted(b) ? 0 : 1;
+if(ca !== cb) return ca - cb; /* 已完成固定在上、未完成在下 */
+const wa = unitWeight(a.group || a.name), wb = unitWeight(b.group || b.name);
 if(wa !== wb) return wa - wb;
-const g = String(a.group).localeCompare(String(b.group), 'zh-Hant', {numeric:true});
-if(g !== 0) return g;
-return String(a.id).localeCompare(String(b.id), 'zh-Hant', {numeric:true});
+return String(a.group || a.name || '').localeCompare(String(b.group || b.name || ''), 'zh-Hant');
 });
 }
-function orderedGroupNames(){
-const seen = [];
-sortDisplayRows(allDevices).forEach(function(d){ if(seen.indexOf(d.group) < 0) seen.push(d.group); });
-return seen;
+function sortedGroupRows(){
+const byGroup = {};
+allDevices.forEach(function(d){
+if(!byGroup[d.group]) byGroup[d.group] = { group:d.group, devices:[] };
+byGroup[d.group].devices.push(d);
+});
+return sortDisplayRows(Object.values(byGroup));
 }
-/* 僅 Chromebook 有 mostRecentUser 者逐筆查 Apps Script 姓名，前端記憶體快取；名冊不進前端 */
-function lookupStudentNames(){
+function lookupNames(){
 const url = CONFIG.nameLookupUrl;
 if(!url || typeof fetch !== 'function') return;
-const users = Array.from(new Set(allDevices.filter(d => d.deviceType === 'chromebook' && d.user).map(d => d.user)));
-users.forEach(function(user){
-if(nameCache.has(user)){ applyStudentName(user, nameCache.get(user)); return; }
-fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'account=' + encodeURIComponent(user))
-.then(r => r.json())
-.then(function(j){
-const name = (j && (j.name || j.studentName)) || '';
-nameCache.set(user, name);
-if(name) applyStudentName(user, name);
-}).catch(function(){ nameCache.set(user, ''); });
+const pending = [];
+allDevices.forEach(function(d){
+if(d.deviceType !== 'chromebook' || !d.user) return; /* 僅 Chromebook 有帳號者逐筆查詢 */
+if(nameCache.has(d.user)){ d.userName = nameCache.get(d.user); return; }
+if(pending.indexOf(d.user) < 0) pending.push(d.user);
+});
+if(!pending.length) return;
+Promise.all(pending.map(function(account){
+return fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'account=' + encodeURIComponent(account))
+.then(function(r){ return r.text(); })
+.then(function(t){
+let name = '';
+try { const j = JSON.parse(t); name = j.name || j.userName || ''; } catch(e){ name = t.trim(); }
+nameCache.set(account, name || '');
+}).catch(function(){ nameCache.set(account, ''); });
+})).then(function(){
+let changed = false;
+allDevices.forEach(function(d){
+if(d.user && nameCache.get(d.user) && d.userName !== nameCache.get(d.user)){ d.userName = nameCache.get(d.user); changed = true; }
+});
+if(changed){ renderOverview(); renderDetailTable(allDevices); }
 });
 }
-function applyStudentName(user, name){
-document.querySelectorAll('[data-user-name]').forEach(function(el){
-if(el.getAttribute('data-user-name') === user) el.textContent = name ? ('（' + name + '）') : '';
+function rebuildFromSources(){
+const r = weekRange(), mon = r.mon, fri = r.fri;
+allDevices = mergeDevices();
+allDevices.forEach(function(d){
+d.group = classifyDevice(d.id);
+d.isPass = !!(d.lastDate && d.lastDate >= mon && d.lastDate <= fri);
+if(d.user && nameCache.has(d.user)) d.userName = nameCache.get(d.user);
 });
+groupData = {};
+GROUP_ORDER.forEach(g => groupData[g] = {ok:[], idle:[]});
+allDevices.forEach(function(d){
+if(!groupData[d.group]) groupData[d.group] = {ok:[], idle:[]};
+groupData[d.group][d.isPass ? 'ok' : 'idle'].push(d.id);
+});
+if(!allDevices.length){
+document.getElementById('results-wrap').style.display = 'none';
+['s-total','s-ok','s-idle'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
+return;
+}
+renderStats(); renderSummary(); renderOverview(); renderPatrol(); renderDetailTable(allDevices);
+renderGroupFilter(); renderCharts(); generateReport(mon, fri);
+['nav-charts','nav-detail','nav-report'].forEach(id => {
+document.getElementById(id).style.display = '';
+});
+const idleCount = allDevices.filter(d => !d.isPass).length;
+const badge = document.getElementById('idle-badge');
+badge.textContent = idleCount;
+badge.style.display = idleCount > 0 ? '' : 'none';
+lookupNames();
 }
 function getDeviceId(row){
-const disp = (row['Display Name'] || row['裝置名稱'] || row['資產編號'] || '').toString().trim();
+const disp = (row['Display Name'] || '').toString().trim();
 const raw = (row['annotatedAssetId'] || disp || '').toString().trim();
 if(!raw) return null;
 const ipadRaw = /^ipad-/i.test(disp) ? disp : (/^ipad-/i.test(raw) ? raw : null);
@@ -873,7 +841,7 @@ const d = new Date(str.replace(' ','T'));
 return isNaN(d) ? null : d;
 }
 function getLastDate(row){
-const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update','最後回報時間','最後活動時間','Last Check-in'];
+const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update','最後回報時間','最後活動時間','Last Report Time','lastReportTime','Last Seen','lastSeen'];
 const dates = fields.map(f => parseDateValue(row[f])).filter(d => d &&!isNaN(d));
 return dates.length? new Date(Math.max.apply(null, dates)): null;
 }
@@ -1034,28 +1002,9 @@ if(isStale(d)) h += '<span class="flag-badge flag-stale">📴 失聯</span>';
 if(isNightNotFull(d)) h += '<span class="flag-badge flag-night">夜 未充飽</span>';
 return h ? '<div class="dc-flags">' + h + '</div>' : '';
 }
-function analyzeData(data){ ingestData(data, null, ''); }
-function rebuildFromSources(){
-const r = weekRange(), mon = r.mon, fri = r.fri;
-allDevices = sortDisplayRows(mergeDevices());
-groupData = {};
-GROUP_ORDER.forEach(g => groupData[g] = {ok:[], idle:[]});
-allDevices.forEach(function(d){
-if(!groupData[d.group]) groupData[d.group] = {ok:[], idle:[]};
-groupData[d.group][d.isPass ? 'ok' : 'idle'].push(d.id);
-});
-const hasData = allDevices.length > 0;
-document.getElementById('results-wrap').style.display = hasData ? '' : 'none';
-renderStats(); renderSummary(); renderOverview(); renderPatrol(); renderDetailTable(allDevices);
-renderGroupFilter(); renderCharts(); generateReport(mon, fri);
-['nav-charts','nav-detail','nav-report'].forEach(id => {
-document.getElementById(id).style.display = hasData ? '' : 'none';
-});
-const idleCount = allDevices.filter(d => !d.isPass).length;
-const badge = document.getElementById('idle-badge');
-badge.textContent = idleCount;
-badge.style.display = idleCount > 0 ? '' : 'none';
-lookupStudentNames();
+function analyzeData(data){
+lastRawData = data;
+ingestSource(detectSourceType(data || []), data || [], '');
 }
 function renderStats(){
 const total = allDevices.length;
@@ -1072,12 +1021,12 @@ setTimeout(() => { bar.style.width = pct + '%';}, 100);
 document.getElementById('ok-lbl').textContent = ok;
 document.getElementById('idle-lbl').textContent = idle;
 document.getElementById('total-lbl').textContent = total;
-document.getElementById('results-wrap').style.display = total ? '' : 'none';
+document.getElementById('results-wrap').style.display = '';
 }
 function renderSummary(){
 const grid = document.getElementById('summary-grid');
 grid.innerHTML = '';
-orderedGroupNames().forEach(g => {
+orderedGroups().forEach(g => {
 const d = groupData[g];
 if(!d || (!d.ok.length &&!d.idle.length)) return;
 const total = d.ok.length + d.idle.length;
@@ -1123,7 +1072,9 @@ if(days <= 0) return '今天活動';
 if(days === 1) return '昨天活動';
 return days + ' 天前';
 }
-function orderedGroups(){ return orderedGroupNames(); }
+function orderedGroups(){
+return sortedGroupRows().map(function(r){ return r.group; });
+}
 function renderOverview(){
 var counts = {ok:0, warn:0, bad:0, critical:0, unknown:0};
 allDevices.forEach(function(d){ counts[statusInfo(d).key]++; });
@@ -1162,7 +1113,7 @@ return '<button type="button" class="device-card st-' + st.key + '" onclick="ope
 ((st.corner || isNightNotFull(d)) ? '<span class="dc-corner">' + (st.corner || '夜') + '</span>' : '') +
 '<div class="dc-id">' + d.id + '</div>' +
 '<div class="dc-status">' + st.label + '</div>' +
-'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + (d.user ? '<div class="dc-user" title="最近使用者帳號">👤 ' + escHtml(d.user) + '<span data-user-name="' + escHtml(d.user) + '"></span></div>' : '') + flagBadgesHtml(d) + batteryHtml(d) + chromebookCardHtml(d) + '</button>';
+'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + (d.user ? '<div class="dc-user" title="最後使用帳號">👤 ' + escHtml(d.user) + '</div>' + (d.userName ? '<div class="dc-user" title="最後使用者">最後使用者：' + escHtml(d.userName) + '</div>' : '') : (d.deviceType === 'ipad' ? '<div class="dc-user" title="裝置代碼">👤 ' + escHtml(d.id) + '</div>' : '')) + flagBadgesHtml(d) + batteryHtml(d) + chromebookCardHtml(d) + '</button>';
 }).join('');
 sec.innerHTML =
 '<div class="cart-head"><span class="cart-title">🛒 ' + g + '</span>' +
@@ -1177,13 +1128,13 @@ var d = allDevices[idx];
 if(!d) return;
 var st = statusInfo(d);
 document.getElementById('dm-id').textContent = d.id;
-document.getElementById('dm-badge').innerHTML = '<span class="sev-badge sev-' + (st.key === 'ok' ? 'unknown' : st.key) + '" style="' + (st.key === 'ok' ? 'background:rgba(16,185,129,.18);color:var(--text-muted)' : '') + '">' + st.label + '</span>';
+document.getElementById('dm-badge').innerHTML = '<span class="sev-badge sev-' + (st.key === 'ok' ? 'unknown' : st.key) + '" style="' + (st.key === 'ok' ? 'background:rgba(16,185,129,.18);color:#34d399' : '') + '">' + st.label + '</span>';
 document.getElementById('dm-body').innerHTML =
 '歸類單位：<b style="color:var(--text)">' + d.group + '</b><br>' +
 '最後活動：<b style="color:var(--text)">' + (d.lastDate ? d.lastDate.toLocaleString('zh-TW') : '無紀錄') + '</b><br>' +
 '距今：<b style="color:var(--text)">' + whenText(d) + '</b><br>' +
 '本週狀態：<b style="color:var(--text)">' + (d.isPass ? '活躍（本週有使用）' : '閒置（本週未使用）') + '</b>' +
-(d.user ? '<br>最近使用者帳號：<b style="color:var(--text-dim);font-family:\'JetBrains Mono\',monospace">👤 ' + escHtml(d.user) + '</b>' : '') +
+(d.user ? '<br>最後使用帳號：<b style="color:#93c5fd;font-family:\'JetBrains Mono\',monospace">👤 ' + escHtml(d.user) + '</b>' + (d.userName ? '<br>最後使用者：<b style="color:var(--text)">' + escHtml(d.userName) + '</b>' : '') : (d.deviceType === 'ipad' ? '<br>最後使用者：<b style="color:var(--text)">👤 ' + escHtml(d.id) + '（裝置代碼）</b>' : '')) +
 (isTeacherDevice(d) ? '<br>巡檢：<b style="color:var(--text)">教師機，只顯示、不列入巡檢</b>' : (needsPatrol(d) ? '<br>巡檢：<b style="color:#fbbf24">列入今日巡檢</b>' : '')) +
 (isStale(d) ? '<br>失聯：<b style="color:#fbbf24">📴 超過 ' + cfgStaleHours() + ' 小時未回報</b>' : '') +
 (isNightNotFull(d) ? '<br>夜間充電：<b style="color:#c7d2fe">夜 夜間回報電量未達 ' + cfgNightFull() + '%，可能沒充飽</b>' : '') +
@@ -1196,7 +1147,7 @@ document.getElementById('dm-body').innerHTML =
 (d.cb.cpu ? '<br>CPU 使用率：<b style="color:var(--text)">' + escHtml(d.cb.cpu) + '%</b>' : '') +
 (d.cb.wifi !== null ? '<br>Wi-Fi 訊號：<b style="color:var(--text)">' + d.cb.wifi + ' dBm</b> ' + wifiHtml(d.cb.wifi) : '') +
 (d.cb.aue ? '<br>自動更新到期 (AUE)：<b style="color:' + (d.cb.aue.warn ? '#fbbf24' : 'var(--text)') + '">' + d.cb.aue.label + (d.cb.aue.warn ? '（剩不到 12 個月 ⚠）' : '（約剩 ' + d.cb.aue.monthsLeft + ' 個月）') + '</b>' : '') +
-(d.cb.notes ? '<br>借用註記：<b style="color:var(--text-dim)">📖 ' + escHtml(d.cb.notes) + '</b>' : '')
+(d.cb.notes ? '<br>借用註記：<b style="color:#93c5fd">📖 ' + escHtml(d.cb.notes) + '</b>' : '')
 ) : '');
 document.getElementById('device-modal').classList.add('open');
 }
@@ -1253,8 +1204,8 @@ return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
 (isStale(d) ? '<span class="sev-badge sev-unknown">📴 失聯 &gt;' + cfgStaleHours() + '小時</span>' : '') +
 (isNightNotFull(d) ? '<span class="sev-badge" style="background:rgba(129,140,248,.25);color:#c7d2fe">夜 未充飽</span>' : '') +
 (isDiskFull(d) ? '<span class="sev-badge sev-bad">💾 磁碟 ' + d.cb.disk.pct + '% 快滿</span>' : '') +
-(d.cb && d.cb.notes ? '<span class="sev-badge" style="background:rgba(59,130,246,.22);color:var(--text-dim)">📖 借用</span>' : '') +
-(d.user ? '<span class="sev-badge" style="background:rgba(59,130,246,.16);color:var(--text-dim);font-family:\'JetBrains Mono\',monospace">👤 ' + escHtml(d.user) + '</span>' : '') +
+(d.cb && d.cb.notes ? '<span class="sev-badge" style="background:rgba(59,130,246,.22);color:#93c5fd">📖 借用</span>' : '') +
+(d.user ? '<span class="sev-badge" style="background:rgba(59,130,246,.16);color:#93c5fd;font-family:\'JetBrains Mono\',monospace">👤 ' + escHtml(d.user) + '</span>' : '') +
 '<span class="pr-when">' + whenText(d) + (d.lastDate ? '<br>' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</span></label>';
 }).join('') || '<div style="font-size:.8rem;color:var(--text-muted);padding:8px 2px">已檢查的都隱藏了，取消勾選「隱藏已檢查」可看全部。</div>';
 }
@@ -1262,7 +1213,8 @@ return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
 function renderGroupFilter(){
 const sel = document.getElementById('group-filter');
 sel.length = 1;
-const groups = orderedGroupNames();
+let groups = Array.from(new Set(allDevices.map(d => d.group)));
+groups = sortDisplayRows(groups.map(g => ({group:g, devices:allDevices.filter(d => d.group === g)}))).map(r => r.group);
 groups.forEach(g => {
 const opt = document.createElement('option');
 opt.value = g; opt.textContent = g;
@@ -1286,7 +1238,7 @@ devices.forEach(d => {
 if(!grouped[d.group]) grouped[d.group] = [];
 grouped[d.group].push(d);
 });
-const groups = orderedGroupNames().filter(g => grouped[g]);
+const groups = sortDisplayRows(Object.keys(grouped).map(g => ({group:g, devices:grouped[g]}))).map(r => r.group);
 groups.forEach(g => {
 if(detailGroup!== 'all' && g!== detailGroup) return;
 const rows = grouped[g].filter(d => {
@@ -1310,8 +1262,8 @@ shown++;
 const tr = document.createElement('tr');
 tr.innerHTML =
 '<td style="color:var(--text-muted)">' + d.group + '</td>' +
-'<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:var(--text-dim)">' + d.id + '</td>' +
-'<td style="font-size:.78rem;font-family:\'JetBrains Mono\',monospace;color:var(--text-dim);word-break:break-all">' + (d.user ? '👤 ' + escHtml(d.user) + '<span data-user-name="' + escHtml(d.user) + '"></span>' : '<span style="color:var(--text-muted)">—</span>') + '</td>' +
+'<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#93c5fd">' + d.id + '</td>' +
+'<td style="font-size:.78rem;font-family:\'JetBrains Mono\',monospace;color:#93c5fd;word-break:break-all">' + (d.user ? '👤 ' + escHtml(d.user) + (d.userName ? '<br>最後使用者：' + escHtml(d.userName) : '') : (d.deviceType === 'ipad' ? '👤 ' + escHtml(d.id) : '<span style="color:var(--text-muted)">—</span>')) + '</td>' +
 '<td style="font-size:.78rem">' + (d.lastDate? d.lastDate.toLocaleString('zh-TW'): '<span style="color:var(--text-muted)">無紀錄</span>') + '</td>' +
 '<td style="text-align:center"><span class="badge ' + (d.isPass? 'badge-green': 'badge-red') + '">' +
 (d.isPass? '🟢 活躍': '🔴 閒置') + '</span>' +
@@ -1319,17 +1271,14 @@ tr.innerHTML =
 (isStale(d) ? '<br><span style="font-size:.7rem;font-weight:800;color:#cbd5e1">📴 失聯</span>' : '') +
 (isNightNotFull(d) ? '<br><span style="font-size:.7rem;font-weight:800;color:#c7d2fe">夜 未充飽</span>' : '') +
 (d.cb && d.cb.disk ? '<br><span style="font-size:.7rem;font-weight:800;color:' + diskColor(d.cb.disk.pct) + '">💾 磁碟 ' + d.cb.disk.pct + '%</span>' : '') +
-(d.cb && d.cb.notes ? '<br><span style="font-size:.7rem;font-weight:800;color:var(--text-dim)">📖 借用</span>' : '') + '</td>';
+(d.cb && d.cb.notes ? '<br><span style="font-size:.7rem;font-weight:800;color:#93c5fd">📖 借用</span>' : '') + '</td>';
 tbody.appendChild(tr);
 });
 });
 document.getElementById('visible-count').textContent = shown;
 }
 function renderCharts(){
-const groups = orderedGroupNames().filter(g => {
-const d = groupData[g];
-return d && (d.ok.length + d.idle.length > 0);
-});
+const groups = orderedGroups();
 const okArr = groups.map(g => groupData[g].ok.length);
 const idleArr = groups.map(g => groupData[g].idle.length);
 const rateArr = groups.map(g => {
@@ -1371,109 +1320,53 @@ scales:{ x:{ max:100, ticks:Object.assign({}, tickCfg, {callback:v => v + '%'}),
 y:{ ticks:{ color:'#94a3b8', font:{size:11, family:'Noto Sans TC'}}, grid:gridCfg}}}
 });
 }
-function compressIds(ids){
-const sorted = ids.slice().sort((a,b) => a.localeCompare(b,'zh-Hant',{numeric:true}));
-const out = []; let run = [];
-function flush(){
-if(!run.length) return;
-if(run.length >= 3) out.push(run[0].id + '–' + run[run.length-1].id + '（' + run.length + ' 台）');
-else run.forEach(x => out.push(x.id));
-run = [];
-}
-sorted.forEach(function(id){
-const m = String(id).match(/^(.*?)(\d+)$/);
-if(!m){ flush(); out.push(id); return; }
-const item = {id:id, pre:m[1], num:parseInt(m[2],10)};
-if(run.length && (run[run.length-1].pre !== item.pre || item.num !== run[run.length-1].num + 1)) flush();
-run.push(item);
-});
-flush();
-return out;
-}
 function generateReport(mon, fri){
 const total = allDevices.length;
 const ok = allDevices.filter(d => d.isPass).length;
-const idleTotal = total - ok;
-const pct = total ? Math.round(ok / total * 100) : 0;
-const groups = orderedGroupNames().map(function(g){
-const devs = allDevices.filter(d => d.group === g);
-const idle = devs.filter(d => !d.isPass);
-return {name:g, total:devs.length, ok:devs.length - idle.length, idle:idle,
-pct: devs.length ? Math.round((devs.length - idle.length) / devs.length * 100) : 0};
-}).filter(g => g.total > 0);
-const wholeIdle = groups.filter(g => g.idle.length === g.total && g.total > 1);
-const partial = groups.filter(g => g.idle.length > 0 && g.idle.length < g.total);
-const allOk = groups.filter(g => g.idle.length === 0);
+const pct = total? Math.round(ok / total * 100): 0;
+let r = '【' + ((CONFIG.school && CONFIG.school.shortName) || '日南國小') + '設備使用週報】\n';
+r += '報告日期：' + new Date().toLocaleDateString('zh-TW') + '\n';
+r += '檢查週期：' + mon.toLocaleDateString('zh-TW') + ' (一) ～ ' + fri.toLocaleDateString('zh-TW') + ' (五)\n';
+r += '─'.repeat(52) + '\n\n📊 整體統計\n';
+r += ' 總台數：' + total + ' 台\n 本週活躍：' + ok + ' 台\n';
+r += ' 本週閒置：' + (total - ok) + ' 台\n 整體使用率：' + pct + '%\n\n';
+r += '─'.repeat(52) + '\n\n📋 各車與單位明細\n\n';
+orderedGroups().forEach(g => {
+const d = groupData[g];
+if(!d || (!d.ok.length &&!d.idle.length)) return;
+const t = d.ok.length + d.idle.length;
+if(d.idle.length === 0){
+r += '✅ ' + g + '（' + t + ' 台）— 全部活躍 👏\n';
+} else {
+r += '⚠️ ' + g + '（' + t + ' 台）— 閒置 ' + d.idle.length + ' 台\n';
+r += ' 閒置設備：' + d.idle.slice().sort().join('、') + '\n';
+}
+});
+const lowBattList = allDevices.filter(isLowBattery);
+if(lowBattList.length){
+r += '\n🔋 低電量設備（<' + cfgLow() + '%，共 ' + lowBattList.length + ' 台）\n';
+r += ' ' + lowBattList.slice().sort((a,b) => a.battery - b.battery).map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
+}
 const staleList = allDevices.filter(isStale);
-const lowBattList = allDevices.filter(isLowBattery).sort((a,b) => a.battery - b.battery);
+if(staleList.length){
+r += '\n📴 失聯設備（超過 ' + cfgStaleHours() + ' 小時未回報，共 ' + staleList.length + ' 台）\n';
+r += ' ' + staleList.map(d => d.id).join('、') + '\n';
+}
+const nightList = allDevices.filter(isNightNotFull);
+if(nightList.length){
+r += '\n夜 夜間未充飽（夜間回報電量 <' + cfgNightFull() + '%，共 ' + nightList.length + ' 台）\n';
+r += ' ' + nightList.map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
+}
 const diskList = allDevices.filter(isDiskFull);
+if(diskList.length){
+r += '\n💾 磁碟快滿（>85%，共 ' + diskList.length + ' 台）\n';
+r += ' ' + diskList.slice().sort((a,b) => b.cb.disk.pct - a.cb.disk.pct).map(d => d.id + '（' + d.cb.disk.pct + '%）').join('、') + '\n';
+}
 const borrowList = allDevices.filter(d => d.cb && d.cb.notes);
-
-/* ---- 視覺版 ---- */
-const ringColor = pct >= 90 ? '#8A9B84' : (pct >= 70 ? '#E8862E' : '#D93A2B');
-let v = '<div class="rv-title">' + escHtml((CONFIG.school && CONFIG.school.fullName) || '大甲區日南國民小學') + '・' + escHtml((CONFIG.school && CONFIG.school.team) || '資訊組') + '</div>' +
-'<div class="rv-main-title">設備使用週報</div>' +
-'<div class="rv-date">' + mon.toLocaleDateString('zh-TW') + '（一）～ ' + fri.toLocaleDateString('zh-TW') + '（五）・報告日期 ' + new Date().toLocaleDateString('zh-TW') + '</div>' +
-'<div class="rv-hero">' +
-'<div class="rv-ring" style="background:conic-gradient(' + ringColor + ' ' + (pct * 3.6) + 'deg,var(--surface3) 0)"><div class="rv-ring-in"><div class="rv-pct">' + pct + '%</div><div class="rv-pct-lbl">整體使用率</div></div></div>' +
-'<div><div class="rv-headline">' + total + ' 台設備，' + ok + ' 台本週有使用</div>' +
-'<div class="rv-sub">檢查週期 ' + mon.toLocaleDateString('zh-TW') + '（一）～ ' + fri.toLocaleDateString('zh-TW') + '（五）<br>' +
-(idleTotal ? '閒置 <b style="color:#B02A1D">' + idleTotal + ' 台</b>' : '全部活躍 👏') +
-(wholeIdle.length ? '，其中 ' + wholeIdle.map(g => '<b style="color:#B02A1D">' + escHtml(g.name) + '整組未使用</b>').join('、') : '') +
-(staleList.length ? '<br>📴 失聯超過 ' + cfgStaleHours() + ' 小時：<b style="color:#B02A1D">' + staleList.length + ' 台</b>' : '') +
-'</div></div></div>';
-wholeIdle.forEach(function(g){
-v += '<div class="rv-alert"><div class="rv-alert-title">🔴 ' + escHtml(g.name) + '：整組 ' + g.total + ' 台本週都沒使用</div>' +
-'<div style="font-size:.82rem;color:var(--text-dim);margin-top:6px">先確認是不是整車未開機／未充電，或本週課程未排到。編號：' + compressIds(g.idle.map(d => d.id)).join('、') + '</div></div>';
-});
-v += '<div class="section-title" style="margin-top:40px">各單位一覽</div>';
-groups.forEach(function(g){
-const cls = g.pct === 100 ? '' : (g.pct >= 70 ? 'warn' : 'bad');
-v += '<div class="rv-row"><div class="rv-group">' + escHtml(g.name) + '<small>' + g.total + ' 台</small></div>' +
-'<div class="rv-bar"><div class="rv-bar-fill ' + cls + '" style="width:' + g.pct + '%"></div></div>' +
-'<div class="rv-count">' + g.pct + '%<small>' + (g.idle.length ? '閒置 ' + g.idle.length + ' 台' : '全部活躍') + '</small></div></div>';
-if(g.idle.length && g.idle.length < g.total){
-v += '<div class="rv-chips">' + compressIds(g.idle.map(d => d.id)).map(function(x){
-return '<span class="rv-chip' + (g.pct >= 70 ? ' warn' : '') + '">' + escHtml(x) + '</span>';
-}).join('') + '</div>';
+if(borrowList.length){
+r += '\n📖 借用中（共 ' + borrowList.length + ' 台）：' + borrowList.map(d => d.id).join('、') + '\n';
 }
-});
-if(allOk.length){
-v += '<div class="rv-okline">✅ <b>全部活躍</b>：' + allOk.map(g => escHtml(g.name) + '（' + g.total + '）').join('、') + ' 👏</div>';
-}
-const alerts = [];
-if(staleList.length) alerts.push('📴 失聯 ' + staleList.length + ' 台：' + compressIds(staleList.map(d => d.id)).join('、'));
-if(lowBattList.length) alerts.push('🔋 低電量 ' + lowBattList.length + ' 台：' + lowBattList.map(d => d.id + '（' + d.battery + '%）').join('、'));
-if(diskList.length) alerts.push('💾 磁碟快滿 ' + diskList.length + ' 台：' + diskList.map(d => d.id).join('、'));
-if(borrowList.length) alerts.push('📖 借用中 ' + borrowList.length + ' 台：' + borrowList.map(d => d.id).join('、'));
-if(alerts.length) v += '<div class="rv-okline">' + alerts.map(escHtml).join('<br>') + '</div>';
-v += '<div class="rv-foot"><span>🔴 紅框＝需處理　🟠 橘框＝留意　✅ 全部活躍</span><span>日南國小設備分析助手</span></div>';
-document.getElementById('report-visual').innerHTML = v;
-
-/* ---- 文字版（精簡、編號壓縮） ---- */
-let r = '【' + ((CONFIG.school && CONFIG.school.shortName) || '日南國小') + '設備使用週報】' + mon.toLocaleDateString('zh-TW') + '～' + fri.toLocaleDateString('zh-TW') + '\n';
-r += '使用率 ' + pct + '%（' + ok + '/' + total + ' 台活躍，閒置 ' + idleTotal + ' 台）\n';
-wholeIdle.forEach(function(g){ r += '\n🔴 ' + g.name + '整組未使用（' + g.total + ' 台）：' + compressIds(g.idle.map(d => d.id)).join('、') + '\n'; });
-if(partial.length){
-r += '\n🟠 部分閒置\n';
-partial.forEach(function(g){ r += '・' + g.name + ' ' + g.pct + '%（閒置 ' + g.idle.length + '/' + g.total + '）：' + compressIds(g.idle.map(d => d.id)).join('、') + '\n'; });
-}
-if(allOk.length) r += '\n✅ 全部活躍：' + allOk.map(g => g.name + '（' + g.total + '）').join('、') + '\n';
-if(alerts.length) r += '\n' + alerts.join('\n') + '\n';
 document.getElementById('report-ta').value = r;
-}
-function downloadReportImage(){
-const el = document.getElementById('report-visual');
-if(!el || !el.innerHTML){ toast('⚠️ 先上傳 CSV 產生週報'); return; }
-if(typeof html2canvas !== 'function'){ toast('⚠️ 圖片工具載入中，請稍後再試或直接截圖'); return; }
-toast('🖼️ 產生圖片中…');
-html2canvas(el, {backgroundColor:'#F7F4ED', scale:2, useCORS:true}).then(function(canvas){
-const a = document.createElement('a');
-a.download = '設備使用週報_' + new Date().toISOString().slice(0,10) + '.png';
-a.href = canvas.toDataURL('image/png');
-a.click();
-toast('✅ 週報圖片已下載，可直接傳給老師');
-}).catch(function(){ toast('⚠️ 產生失敗，請直接截圖視覺版'); });
 }
 function copyReport(){
 const ta = document.getElementById('report-ta');
