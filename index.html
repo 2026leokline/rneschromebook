@@ -137,46 +137,6 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .patrol-tools input[type=checkbox]{width:16px;height:16px;accent-color:#3b82f6;cursor:pointer}
 @media(max-width:640px){.device-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.pr-group{min-width:0}}
 @media(max-width:640px){.stat-grid{grid-template-columns:1fr}.tab-btn{font-size:.75rem;padding:5px 10px}}
-
-/* 充電車邏輯改版 2026-12-24：基底留白安靜、異常跳出來 */
-:root{--bg:#F4F1EC;--bg2:#FBFAF7;--surface:#FBFAF7;--surface2:#F7F4EE;--surface3:#E9E3D8;--border:#DDD8CF;--border2:#C9C2B4;--accent:#5F7A82;--accent2:#5F7A82;--green:#7D9B76;--red:#C0392B;--yellow:#D58800;--text:#3A4148;--text-muted:#7A7568;--text-dim:#5A6058}
-body::before{display:none}
-.topbar{background:rgba(244,241,236,.88);border-bottom:1px solid var(--border)}
-.logo-icon{background:#5F7A82;box-shadow:none;border-radius:50%}
-.week-badge{background:transparent;border-color:var(--border);color:var(--accent)}
-.nav-wrap{background:transparent;border-color:var(--border);border-radius:999px}
-.tab-btn{border-radius:999px}
-.tab-btn.active{background:#5F7A82;color:#fff;box-shadow:none}
-.stat-tile,.rate-card,.summary-card,.cart-section,.rule-card{box-shadow:none;border-radius:16px}
-.stat-num{font-size:2.8rem;font-variant-numeric:tabular-nums}
-.section-title{font-size:1.6rem;letter-spacing:.01em}
-.cart-title{font-size:1.25rem}
-.device-card{border-radius:14px;background:#FBFAF7}
-.device-card:hover{box-shadow:0 6px 18px rgba(58,65,72,.10)}
-.device-card.st-ok{--card-color:#8AA884;background:#F3F5EF;border-color:#D8DECF}
-.device-card.st-warn{--card-color:#B96A00;background:#FFF3D6;border:2px solid #D58800;outline:2px solid #F0B429;outline-offset:1px}
-.device-card.st-bad{--card-color:#B42318;background:#FFE3DE;border:2px solid #C0392B;outline:2px solid #E4573D;outline-offset:1px}
-.device-card.st-critical{--card-color:#8F1D12;background:#FFD6D0;border:2px solid #8F1D12;outline:3px solid #C0392B;outline-offset:1px}
-.device-card.st-unknown{--card-color:#526166;background:#ECEEF0;border:2px dashed #526166}
-.device-card .dc-corner{color:#fff}
-.device-card.st-ok .dc-corner{background:#8AA884}
-.dc-user{color:#5F7A82}
-.badge-green{background:#E4EBDD;color:#4C6B45}
-.badge-red{background:#C0392B;color:#fff}
-.patrol-card{background:#FFF8E8;border:2px solid #D58800}
-.patrol-row{background:#FBFAF7}
-.sev-warn{background:#D58800;color:#fff}
-.sev-bad{background:#C0392B;color:#fff}
-.report-ta{background:#FBFAF7;color:#3A4148}
-.modal-overlay{background:rgba(58,65,72,.45)}
-#toast{background:#3A4148;color:#FBFAF7}
-
-/* 平板編號強化 2026-12-24 */
-.device-tag{background:#DCE9EC;border:2px solid #5F7A82;color:#24414A;font-size:.92rem;font-weight:900;padding:5px 10px;border-radius:8px;letter-spacing:.03em}
-.tag-rm{color:#C0392B;font-weight:900}
-.rule-card h3,.rule-card .group-name{color:#24414A}
-.dc-id{font-size:1.25rem!important}
-.pr-id{font-size:1.15rem}
 </style>
 </head>
 <body>
@@ -190,7 +150,7 @@ body::before{display:none}
           <div id="app-title" style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
-            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:#34d399;font-weight:800">版號 2026-12-22 帳號顯示版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:#34d399;font-weight:800">版號 2026-12-24 雙檔獨立上傳版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
           </div>
         </div>
       </div>
@@ -211,13 +171,25 @@ body::before{display:none}
       <div class="stat-tile"><div class="stat-bar" style="background:var(--green)"></div><div class="stat-label">本週活躍</div><div class="stat-num" id="s-ok" style="color:var(--green)">—</div></div>
       <div class="stat-tile"><div class="stat-bar" style="background:var(--red)"></div><div class="stat-label">本週閒置</div><div class="stat-num" id="s-idle" style="color:var(--red)">—</div></div>
     </div>
-    <div id="drop-zone" class="upload-zone" onclick="document.getElementById('csv-input').click()">
-      <input type="file" id="csv-input" accept=".csv" class="hidden" onchange="handleUpload(event)">
-      <div class="upload-icon">📂</div>
-      <p style="font-size:1rem;font-weight:700">點擊或拖曳 CSV 至此</p>
-      <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">支援 Chromebook（含 PolicySync）與 iPad 匯出格式</p>
-      <p id="fname" style="font-size:.78rem;color:var(--accent);margin-top:6px;font-family:'JetBrains Mono',monospace"></p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+      <div id="drop-zone-chromebook" class="upload-zone" onclick="document.getElementById('csv-input-chromebook').click()">
+        <input type="file" id="csv-input-chromebook" accept=".csv" class="hidden" onchange="handleUpload(event,'chromebook')">
+        <div class="upload-icon">💻</div>
+        <p style="font-size:1rem;font-weight:700">Chromebook CSV</p>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">點擊或拖曳上傳（獨立儲存，不覆蓋 iPad）</p>
+        <p id="fname-chromebook" style="font-size:.78rem;color:var(--accent);margin-top:6px;font-family:'JetBrains Mono',monospace">尚未匯入</p>
+        <button type="button" class="btn btn-ghost" style="margin-top:8px" onclick="event.stopPropagation();clearSource('chromebook')">清除 Chromebook 資料</button>
+      </div>
+      <div id="drop-zone-ipad" class="upload-zone" onclick="document.getElementById('csv-input-ipad').click()">
+        <input type="file" id="csv-input-ipad" accept=".csv" class="hidden" onchange="handleUpload(event,'ipad')">
+        <div class="upload-icon">📱</div>
+        <p style="font-size:1rem;font-weight:700">iPad CSV</p>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">點擊或拖曳上傳（獨立儲存，不覆蓋 Chromebook）</p>
+        <p id="fname-ipad" style="font-size:.78rem;color:var(--accent);margin-top:6px;font-family:'JetBrains Mono',monospace">尚未匯入</p>
+        <button type="button" class="btn btn-ghost" style="margin-top:8px" onclick="event.stopPropagation();clearSource('ipad')">清除 iPad 資料</button>
+      </div>
     </div>
+    <p id="fname" style="font-size:.78rem;color:var(--text-muted);margin-top:8px"></p>
     <div id="results-wrap" style="display:none;margin-top:20px">
       <div class="rate-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -430,15 +402,19 @@ function loadExternalConfig(){
     ['school','thresholds','night'].forEach(function(k){
       if(ext[k] && typeof ext[k] === 'object') CONFIG[k] = Object.assign({}, CONFIG[k], ext[k]);
     });
-    ['utcOffsetHours','historyDays','otherLabel'].forEach(function(k){ if(ext[k] != null) CONFIG[k] = ext[k]; });
+    ['utcOffsetHours','historyDays','otherLabel','nameLookupUrl'].forEach(function(k){ if(ext[k] != null) CONFIG[k] = ext[k]; });
     if(Array.isArray(ext.carts) && ext.carts.length) CONFIG.carts = ext.carts;
     if(ext.overrides && typeof ext.overrides === 'object' && !Array.isArray(ext.overrides)) CONFIG.overrides = ext.overrides;
     applyConfig();
-    if(lastRawData) analyzeData(lastRawData);
+    if(sourceData.chromebook.size || sourceData.ipad.size) rebuildFromSources();
   }).catch(function(){ /* 無 config.json 或本機開啟時用內嵌預設，不報錯 */ });
 }
 let GROUP_ORDER = []; rebuildGroupOrder();
 let RULES = {}, allDevices = [], groupData = {}, lastRawData = null;
+/* 雙來源獨立儲存：後入檔案只更新對應來源，絕不覆蓋另一份 */
+const sourceData = { chromebook: new Map(), ipad: new Map() };
+const sourceMeta = { chromebook: {file:'', time:null, count:0}, ipad: {file:'', time:null, count:0} };
+const nameCache = new Map(); /* Apps Script 姓名查詢前端記憶體快取（名冊不進前端） */
 let barChart, doughnutChart, rateChart;
 let detailSearch = '', detailStatus = 'all', detailGroup = 'all';
 
@@ -448,13 +424,16 @@ const saved = localStorage.getItem('ninan_v2026_rules_v4');
 RULES = saved? JSON.parse(saved): deepClone(DEFAULT_RULES);
 } catch(e){ RULES = deepClone(DEFAULT_RULES);}
 applyConfig(); loadExternalConfig(); updateHeader(); renderRules(); calcWeek();
-const dz = document.getElementById('drop-zone');
+['chromebook','ipad'].forEach(function(src){
+const dz = document.getElementById('drop-zone-' + src);
+if(!dz) return;
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-active');});
 dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
 dz.addEventListener('drop', e => {
 e.preventDefault(); dz.classList.remove('drag-active');
 const f = e.dataTransfer.files[0];
-if(f) parseCSV(f);
+if(f) parseCSV(f, src);
+});
 });
 })();
 
@@ -557,16 +536,156 @@ document.getElementById('m-name').value = '';
 document.getElementById('m-ids').value = '';
 toast('✅ 新增群組「' + name + '」(' + ids.length + ' 台)');
 }
-function handleUpload(e){
+function handleUpload(e, source){
 const f = e.target.files[0];
-if(f) parseCSV(f);
+if(f) parseCSV(f, source);
+e.target.value = '';
 }
-function parseCSV(file){
-document.getElementById('fname').textContent = '📄 ' + file.name;
-Papa.parse(file, { header: true, skipEmptyLines: true, complete: r => analyzeData(r.data)});
+function parseCSV(file, source){
+Papa.parse(file, { header: true, skipEmptyLines: true, complete: r => ingestData(r.data, source, file.name)});
+}
+/* 統一解析器：移除 UTF-8 BOM、欄位名稱正規化（雙欄位名稱對應） */
+function normalizeRow(row){
+const out = {};
+Object.keys(row || {}).forEach(function(k){
+const key = String(k).replace(/^\uFEFF/, '').trim();
+out[key] = row[k];
+});
+return out;
+}
+function detectSource(rows){
+const keys = rows.length ? Object.keys(rows[0]) : [];
+if(keys.indexOf('annotatedAssetId') >= 0 || keys.indexOf('mostRecentUser') >= 0 || keys.indexOf('mostRecentActivity') >= 0) return 'chromebook';
+if(keys.indexOf('Display Name') >= 0 || keys.indexOf('Serial Number') >= 0 || keys.indexOf('裝置名稱') >= 0) return 'ipad';
+return null;
+}
+function pickField(row, fields){
+for(const f of fields){ const v = String(row[f] == null ? '' : row[f]).trim(); if(v) return v; }
+return '';
+}
+function ingestData(data, source, fileName){
+const rows = (data || []).map(normalizeRow).filter(r => Object.keys(r).some(k => String(r[k] || '').trim() !== ''));
+const src = source || detectSource(rows);
+if(!src){ toast('⚠️ 無法辨識 CSV 來源，請由對應上傳區上傳'); return; }
+const r = weekRange(), mon = r.mon, fri = r.fri;
+const map = new Map();
+rows.forEach(row => {
+const id = getDeviceId(row);
+if(!id) return;
+const serial = pickField(row, ['serialNumber','Serial Number','序號','Serial']);
+const assetId = pickField(row, ['annotatedAssetId','裝置名稱','資產編號','Display Name']) || id;
+const lastDate = getLastDate(row);
+const isPass = !!(lastDate && lastDate >= mon && lastDate <= fri);
+const dev = {
+id:id, group:classifyDevice(id), lastDate:lastDate, isPass:isPass,
+battery:getBattery(row),
+user: src === 'chromebook' ? getRecentUser(row) : '',
+cb: src === 'chromebook' ? getChromebookInfo(row) : null,
+deviceType:src, source:src, serialNumber:serial, annotatedAssetId:assetId,
+model: pickField(row, ['model','型號','Model','裝置型號'])
+};
+map.set(serial || assetId || id, dev);
+});
+sourceData[src] = map;
+sourceMeta[src] = {file:fileName || '', time:new Date(), count:map.size};
+updateSourceStatus();
+rebuildFromSources();
+toast('✅ ' + (src === 'chromebook' ? 'Chromebook' : 'iPad') + ' 匯入完成：' + map.size + ' 台（另一來源資料保留）');
+}
+function clearSource(source){
+sourceData[source] = new Map();
+sourceMeta[source] = {file:'', time:null, count:0};
+updateSourceStatus();
+rebuildFromSources();
+toast('🗑️ 已清除 ' + (source === 'chromebook' ? 'Chromebook' : 'iPad') + ' 資料，另一來源維持不變');
+}
+function updateSourceStatus(){
+['chromebook','ipad'].forEach(function(src){
+const el = document.getElementById('fname-' + src);
+if(!el) return;
+const m = sourceMeta[src];
+el.textContent = m.time ? ('📄 ' + m.file + '・' + m.count + ' 台・匯入 ' + m.time.toLocaleString('zh-TW')) : '尚未匯入';
+});
+}
+/* 前端合併與去重：以 serialNumber 為主鍵，退回 annotatedAssetId；不更動原始容器 */
+function mergeDevices(){
+const merged = new Map();
+['chromebook','ipad'].forEach(function(src){
+sourceData[src].forEach(function(dev){
+const key = dev.serialNumber || dev.annotatedAssetId || dev.id;
+if(!merged.has(key)) merged.set(key, dev);
+});
+});
+return Array.from(merged.values());
+}
+/* 自訂班級／單位權重（防呆：先判斷四年甲班，再判斷一般四年級） */
+function groupWeight(name){
+const g = String(name || '');
+if(g.indexOf('四年甲班') >= 0) return 7;
+if(g.indexOf('音樂教室') >= 0) return 8;
+if(g.indexOf('潛能班') >= 0) return 9;
+if(g.indexOf('資訊組') >= 0) return 6;
+if(/六年級|六甲|六乙|六丙|六丁|^6|E班|F班/.test(g)) return 0;
+if(/五年級|五甲|五乙|五丙|五丁|^5|G班/.test(g)) return 1;
+if(/四年級|四甲|四乙|四丙|四丁|^4/.test(g)) return 2;
+if(/三年級|三甲|三乙|三丙|三丁|^3/.test(g)) return 3;
+if(/二年級|二甲|二乙|二丙|二丁|^2/.test(g)) return 4;
+if(/一年級|一甲|一乙|一丙|一丁|^1/.test(g)) return 5;
+return 10;
+}
+function isCompletedRow(row, groupCompleted){
+if(row.isCompleted === true) return true;
+const st = String(row.status || '');
+if(st === '已完成' || st === '已歸還' || st === '達標') return true;
+return !!(groupCompleted && groupCompleted[row.group]);
+}
+/* 完成狀態優先分群＋自訂排序（穩定次排序 zh-Hant） */
+function sortDisplayRows(rows){
+const byGroup = {};
+rows.forEach(function(d){ (byGroup[d.group] = byGroup[d.group] || []).push(d); });
+const groupCompleted = {};
+Object.keys(byGroup).forEach(function(g){
+groupCompleted[g] = byGroup[g].length > 0 && byGroup[g].every(function(d){ return d.isPass; });
+});
+return rows.slice().sort(function(a,b){
+const ca = isCompletedRow(a, groupCompleted) ? 0 : 1;
+const cb2 = isCompletedRow(b, groupCompleted) ? 0 : 1;
+if(ca !== cb2) return ca - cb2;
+const wa = groupWeight(a.group), wb = groupWeight(b.group);
+if(wa !== wb) return wa - wb;
+const g = String(a.group).localeCompare(String(b.group), 'zh-Hant', {numeric:true});
+if(g !== 0) return g;
+return String(a.id).localeCompare(String(b.id), 'zh-Hant', {numeric:true});
+});
+}
+function orderedGroupNames(){
+const seen = [];
+sortDisplayRows(allDevices).forEach(function(d){ if(seen.indexOf(d.group) < 0) seen.push(d.group); });
+return seen;
+}
+/* 僅 Chromebook 有 mostRecentUser 者逐筆查 Apps Script 姓名，前端記憶體快取；名冊不進前端 */
+function lookupStudentNames(){
+const url = CONFIG.nameLookupUrl;
+if(!url || typeof fetch !== 'function') return;
+const users = Array.from(new Set(allDevices.filter(d => d.deviceType === 'chromebook' && d.user).map(d => d.user)));
+users.forEach(function(user){
+if(nameCache.has(user)){ applyStudentName(user, nameCache.get(user)); return; }
+fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'account=' + encodeURIComponent(user))
+.then(r => r.json())
+.then(function(j){
+const name = (j && (j.name || j.studentName)) || '';
+nameCache.set(user, name);
+if(name) applyStudentName(user, name);
+}).catch(function(){ nameCache.set(user, ''); });
+});
+}
+function applyStudentName(user, name){
+document.querySelectorAll('[data-user-name]').forEach(function(el){
+if(el.getAttribute('data-user-name') === user) el.textContent = name ? ('（' + name + '）') : '';
+});
 }
 function getDeviceId(row){
-const disp = (row['Display Name'] || '').toString().trim();
+const disp = (row['Display Name'] || row['裝置名稱'] || row['資產編號'] || '').toString().trim();
 const raw = (row['annotatedAssetId'] || disp || '').toString().trim();
 if(!raw) return null;
 const ipadRaw = /^ipad-/i.test(disp) ? disp : (/^ipad-/i.test(raw) ? raw : null);
@@ -611,7 +730,7 @@ const d = new Date(str.replace(' ','T'));
 return isNaN(d) ? null : d;
 }
 function getLastDate(row){
-const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update'];
+const fields = ['lastPolicySync','mostRecentActivity','Last Inventory Update','最後回報時間','最後活動時間','Last Check-in'];
 const dates = fields.map(f => parseDateValue(row[f])).filter(d => d &&!isNaN(d));
 return dates.length? new Date(Math.max.apply(null, dates)): null;
 }
@@ -772,31 +891,28 @@ if(isStale(d)) h += '<span class="flag-badge flag-stale">📴 失聯</span>';
 if(isNightNotFull(d)) h += '<span class="flag-badge flag-night">夜 未充飽</span>';
 return h ? '<div class="dc-flags">' + h + '</div>' : '';
 }
-function analyzeData(data){
-lastRawData = data;
+function analyzeData(data){ ingestData(data, null, ''); }
+function rebuildFromSources(){
 const r = weekRange(), mon = r.mon, fri = r.fri;
-allDevices = []; groupData = {};
+allDevices = sortDisplayRows(mergeDevices());
+groupData = {};
 GROUP_ORDER.forEach(g => groupData[g] = {ok:[], idle:[]});
-data.forEach(row => {
-const id = getDeviceId(row);
-if(!id) return;
-const lastDate = getLastDate(row);
-const isPass =!!(lastDate && lastDate >= mon && lastDate <= fri);
-const group = classifyDevice(id);
-if(!groupData[group]) groupData[group] = {ok:[], idle:[]};
-groupData[group][isPass? 'ok': 'idle'].push(id);
-allDevices.push({id:id, group:group, lastDate:lastDate, isPass:isPass, battery:getBattery(row), user:getRecentUser(row), cb:getChromebookInfo(row)});
+allDevices.forEach(function(d){
+if(!groupData[d.group]) groupData[d.group] = {ok:[], idle:[]};
+groupData[d.group][d.isPass ? 'ok' : 'idle'].push(d.id);
 });
+const hasData = allDevices.length > 0;
+document.getElementById('results-wrap').style.display = hasData ? '' : 'none';
 renderStats(); renderSummary(); renderOverview(); renderPatrol(); renderDetailTable(allDevices);
 renderGroupFilter(); renderCharts(); generateReport(mon, fri);
 ['nav-charts','nav-detail','nav-report'].forEach(id => {
-document.getElementById(id).style.display = '';
+document.getElementById(id).style.display = hasData ? '' : 'none';
 });
-const idleCount = allDevices.filter(d =>!d.isPass).length;
+const idleCount = allDevices.filter(d => !d.isPass).length;
 const badge = document.getElementById('idle-badge');
 badge.textContent = idleCount;
-badge.style.display = idleCount > 0? '': 'none';
-toast('✅ 分析完成：共 ' + allDevices.length + ' 台設備');
+badge.style.display = idleCount > 0 ? '' : 'none';
+lookupStudentNames();
 }
 function renderStats(){
 const total = allDevices.length;
@@ -813,12 +929,12 @@ setTimeout(() => { bar.style.width = pct + '%';}, 100);
 document.getElementById('ok-lbl').textContent = ok;
 document.getElementById('idle-lbl').textContent = idle;
 document.getElementById('total-lbl').textContent = total;
-document.getElementById('results-wrap').style.display = '';
+document.getElementById('results-wrap').style.display = total ? '' : 'none';
 }
 function renderSummary(){
 const grid = document.getElementById('summary-grid');
 grid.innerHTML = '';
-GROUP_ORDER.forEach(g => {
+orderedGroupNames().forEach(g => {
 const d = groupData[g];
 if(!d || (!d.ok.length &&!d.idle.length)) return;
 const total = d.ok.length + d.idle.length;
@@ -864,11 +980,7 @@ if(days <= 0) return '今天活動';
 if(days === 1) return '昨天活動';
 return days + ' 天前';
 }
-function orderedGroups(){
-var gs = GROUP_ORDER.filter(function(g){ return allDevices.some(function(d){ return d.group === g; }); });
-allDevices.forEach(function(d){ if(gs.indexOf(d.group) < 0) gs.push(d.group); });
-return gs;
-}
+function orderedGroups(){ return orderedGroupNames(); }
 function renderOverview(){
 var counts = {ok:0, warn:0, bad:0, critical:0, unknown:0};
 allDevices.forEach(function(d){ counts[statusInfo(d).key]++; });
@@ -907,7 +1019,7 @@ return '<button type="button" class="device-card st-' + st.key + '" onclick="ope
 ((st.corner || isNightNotFull(d)) ? '<span class="dc-corner">' + (st.corner || '夜') + '</span>' : '') +
 '<div class="dc-id">' + d.id + '</div>' +
 '<div class="dc-status">' + st.label + '</div>' +
-'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + (d.user ? '<div class="dc-user" title="最近使用者帳號">👤 ' + escHtml(d.user) + '</div>' : '') + flagBadgesHtml(d) + batteryHtml(d) + chromebookCardHtml(d) + '</button>';
+'<div class="dc-when">' + whenText(d) + (d.lastDate ? '・' + d.lastDate.toLocaleDateString('zh-TW') : '') + '</div>' + (d.user ? '<div class="dc-user" title="最近使用者帳號">👤 ' + escHtml(d.user) + '<span data-user-name="' + escHtml(d.user) + '"></span></div>' : '') + flagBadgesHtml(d) + batteryHtml(d) + chromebookCardHtml(d) + '</button>';
 }).join('');
 sec.innerHTML =
 '<div class="cart-head"><span class="cart-title">🛒 ' + g + '</span>' +
@@ -1007,8 +1119,7 @@ return '<label class="patrol-row' + (done ? ' done' : '') + '">' +
 function renderGroupFilter(){
 const sel = document.getElementById('group-filter');
 sel.length = 1;
-const groups = Array.from(new Set(allDevices.map(d => d.group)));
-groups.sort((a,b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b));
+const groups = orderedGroupNames();
 groups.forEach(g => {
 const opt = document.createElement('option');
 opt.value = g; opt.textContent = g;
@@ -1032,7 +1143,7 @@ devices.forEach(d => {
 if(!grouped[d.group]) grouped[d.group] = [];
 grouped[d.group].push(d);
 });
-const groups = Object.keys(grouped).sort((a,b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b));
+const groups = orderedGroupNames().filter(g => grouped[g]);
 groups.forEach(g => {
 if(detailGroup!== 'all' && g!== detailGroup) return;
 const rows = grouped[g].filter(d => {
@@ -1057,7 +1168,7 @@ const tr = document.createElement('tr');
 tr.innerHTML =
 '<td style="color:var(--text-muted)">' + d.group + '</td>' +
 '<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:#93c5fd">' + d.id + '</td>' +
-'<td style="font-size:.78rem;font-family:\'JetBrains Mono\',monospace;color:#93c5fd;word-break:break-all">' + (d.user ? '👤 ' + escHtml(d.user) : '<span style="color:var(--text-muted)">—</span>') + '</td>' +
+'<td style="font-size:.78rem;font-family:\'JetBrains Mono\',monospace;color:#93c5fd;word-break:break-all">' + (d.user ? '👤 ' + escHtml(d.user) + '<span data-user-name="' + escHtml(d.user) + '"></span>' : '<span style="color:var(--text-muted)">—</span>') + '</td>' +
 '<td style="font-size:.78rem">' + (d.lastDate? d.lastDate.toLocaleString('zh-TW'): '<span style="color:var(--text-muted)">無紀錄</span>') + '</td>' +
 '<td style="text-align:center"><span class="badge ' + (d.isPass? 'badge-green': 'badge-red') + '">' +
 (d.isPass? '🟢 活躍': '🔴 閒置') + '</span>' +
@@ -1072,7 +1183,7 @@ tbody.appendChild(tr);
 document.getElementById('visible-count').textContent = shown;
 }
 function renderCharts(){
-const groups = GROUP_ORDER.filter(g => {
+const groups = orderedGroupNames().filter(g => {
 const d = groupData[g];
 return d && (d.ok.length + d.idle.length > 0);
 });
