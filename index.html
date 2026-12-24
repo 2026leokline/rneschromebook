@@ -150,7 +150,7 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
           <div id="app-title" style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
-            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:#34d399;font-weight:800">版號 2026-12-24 雙檔獨立上傳版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+            <span id="school-team" style="font-size:.7rem;color:#93c5fd;font-weight:700"></span><span style="font-size:.7rem;color:#34d399;font-weight:800">版號 2026-12-24 原風格雙檔版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
           </div>
         </div>
       </div>
@@ -171,25 +171,24 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
       <div class="stat-tile"><div class="stat-bar" style="background:var(--green)"></div><div class="stat-label">本週活躍</div><div class="stat-num" id="s-ok" style="color:var(--green)">—</div></div>
       <div class="stat-tile"><div class="stat-bar" style="background:var(--red)"></div><div class="stat-label">本週閒置</div><div class="stat-num" id="s-idle" style="color:var(--red)">—</div></div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-      <div id="drop-zone-chromebook" class="upload-zone" onclick="document.getElementById('csv-input-chromebook').click()">
-        <input type="file" id="csv-input-chromebook" accept=".csv" class="hidden" onchange="handleUpload(event,'chromebook')">
-        <div class="upload-icon">💻</div>
-        <p style="font-size:1rem;font-weight:700">Chromebook CSV</p>
-        <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">點擊或拖曳上傳（獨立儲存，不覆蓋 iPad）</p>
-        <p id="fname-chromebook" style="font-size:.78rem;color:var(--accent);margin-top:6px;font-family:'JetBrains Mono',monospace">尚未匯入</p>
-        <button type="button" class="btn btn-ghost" style="margin-top:8px" onclick="event.stopPropagation();clearSource('chromebook')">清除 Chromebook 資料</button>
+    <div id="drop-zone" class="upload-zone">
+      <input type="file" id="csv-input-chromebook" accept=".csv" class="hidden" onchange="handleUpload(event,'chromebook')">
+      <input type="file" id="csv-input-ipad" accept=".csv" class="hidden" onchange="handleUpload(event,'ipad')">
+      <div class="upload-icon">📂</div>
+      <p style="font-size:1rem;font-weight:700">點擊或拖曳 CSV 至此</p>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">支援 Chromebook（含 PolicySync）與 iPad 匯出格式，雙檔獨立儲存、互不覆蓋</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('csv-input-chromebook').click()">💻 上傳 Chromebook CSV</button>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('csv-input-ipad').click()">📱 上傳 iPad CSV</button>
       </div>
-      <div id="drop-zone-ipad" class="upload-zone" onclick="document.getElementById('csv-input-ipad').click()">
-        <input type="file" id="csv-input-ipad" accept=".csv" class="hidden" onchange="handleUpload(event,'ipad')">
-        <div class="upload-icon">📱</div>
-        <p style="font-size:1rem;font-weight:700">iPad CSV</p>
-        <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px">點擊或拖曳上傳（獨立儲存，不覆蓋 Chromebook）</p>
-        <p id="fname-ipad" style="font-size:.78rem;color:var(--accent);margin-top:6px;font-family:'JetBrains Mono',monospace">尚未匯入</p>
-        <button type="button" class="btn btn-ghost" style="margin-top:8px" onclick="event.stopPropagation();clearSource('ipad')">清除 iPad 資料</button>
+      <p id="fname-chromebook" style="font-size:.78rem;color:var(--accent);margin-top:10px;font-family:'JetBrains Mono',monospace">Chromebook：尚未匯入</p>
+      <p id="fname-ipad" style="font-size:.78rem;color:var(--accent);margin-top:4px;font-family:'JetBrains Mono',monospace">iPad：尚未匯入</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn btn-ghost" onclick="clearSource('chromebook')">清除 Chromebook 資料</button>
+        <button type="button" class="btn btn-ghost" onclick="clearSource('ipad')">清除 iPad 資料</button>
       </div>
+      <p id="fname" style="font-size:.78rem;color:var(--text-muted);margin-top:8px"></p>
     </div>
-    <p id="fname" style="font-size:.78rem;color:var(--text-muted);margin-top:8px"></p>
     <div id="results-wrap" style="display:none;margin-top:20px">
       <div class="rate-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -424,17 +423,15 @@ const saved = localStorage.getItem('ninan_v2026_rules_v4');
 RULES = saved? JSON.parse(saved): deepClone(DEFAULT_RULES);
 } catch(e){ RULES = deepClone(DEFAULT_RULES);}
 applyConfig(); loadExternalConfig(); updateHeader(); renderRules(); calcWeek();
-['chromebook','ipad'].forEach(function(src){
-const dz = document.getElementById('drop-zone-' + src);
-if(!dz) return;
+const dz = document.getElementById('drop-zone');
+if(dz){
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-active');});
 dz.addEventListener('dragleave', () => dz.classList.remove('drag-active'));
 dz.addEventListener('drop', e => {
 e.preventDefault(); dz.classList.remove('drag-active');
-const f = e.dataTransfer.files[0];
-if(f) parseCSV(f, src);
+Array.from(e.dataTransfer.files || []).forEach(f => parseCSV(f, null));
 });
-});
+}
 })();
 
 function deepClone(o){ return JSON.parse(JSON.stringify(o));}
@@ -604,7 +601,7 @@ function updateSourceStatus(){
 const el = document.getElementById('fname-' + src);
 if(!el) return;
 const m = sourceMeta[src];
-el.textContent = m.time ? ('📄 ' + m.file + '・' + m.count + ' 台・匯入 ' + m.time.toLocaleString('zh-TW')) : '尚未匯入';
+el.textContent = (src === 'chromebook' ? 'Chromebook：' : 'iPad：') + (m.time ? ('📄 ' + m.file + '・' + m.count + ' 台・匯入 ' + m.time.toLocaleString('zh-TW')) : '尚未匯入');
 });
 }
 /* 前端合併與去重：以 serialNumber 為主鍵，退回 annotatedAssetId；不更動原始容器 */
