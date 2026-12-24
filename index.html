@@ -224,6 +224,31 @@ body::before{background-image:radial-gradient(circle at 88% -6%,transparent 0 18
 #toast{background:var(--ink);color:#EFEAE1;border:none}
 .device-tag{background:transparent;border:1px solid var(--hair);color:var(--text-dim);border-radius:999px}
 @media(max-width:640px){.stat-num{font-size:2.6rem}.section-title{font-size:1.5rem}#app-title{font-size:1.25rem!important}.upload-zone{padding:2.5rem 1.2rem}}
+
+/* 週報視覺化 */
+.rv-hero{display:flex;align-items:center;gap:36px;flex-wrap:wrap;padding:12px 0 32px;border-bottom:1px solid var(--hair)}
+.rv-ring{width:168px;height:168px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.rv-ring-in{width:132px;height:132px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rv-pct{font-size:2.6rem;font-weight:900;color:var(--ink);line-height:1;font-family:'JetBrains Mono',monospace}
+.rv-pct-lbl{font-size:.66rem;letter-spacing:.22em;color:var(--text-muted);margin-top:6px}
+.rv-headline{font-size:1.9rem;font-weight:900;color:var(--ink);line-height:1.35}
+.rv-sub{font-size:.85rem;color:var(--text-muted);margin-top:8px;line-height:1.8}
+.rv-alert{border:3px solid #D93A2B;background:#FDECE8;border-radius:20px;padding:20px 24px;margin:28px 0 8px}
+.rv-alert-title{font-size:1.25rem;font-weight:900;color:#B02A1D}
+.rv-row{display:grid;grid-template-columns:170px 1fr 92px;gap:18px;align-items:center;padding:16px 2px;border-bottom:1px solid var(--hair)}
+.rv-group{font-weight:900;color:var(--ink);font-size:1rem}
+.rv-group small{display:block;font-weight:500;color:var(--text-muted);font-size:.7rem;margin-top:2px}
+.rv-bar{height:10px;background:var(--surface3);border-radius:999px;overflow:hidden}
+.rv-bar-fill{height:100%;background:#8A9B84;border-radius:999px}
+.rv-bar-fill.warn{background:#E8862E}.rv-bar-fill.bad{background:#D93A2B}
+.rv-count{font-family:'JetBrains Mono',monospace;font-weight:900;text-align:right;color:var(--ink)}
+.rv-count small{display:block;font-weight:500;color:var(--text-muted);font-size:.66rem}
+.rv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px 188px}
+.rv-chip{font-family:'JetBrains Mono',monospace;font-weight:900;font-size:.78rem;border:2px solid #D93A2B;color:#B02A1D;border-radius:999px;padding:2px 11px;background:#fff8f5}
+.rv-chip.warn{border-color:#E8862E;color:#C96A14;background:#fffaf2}
+.rv-okline{padding:20px 2px;border-bottom:1px solid var(--hair);color:var(--text-dim);font-size:.9rem;line-height:2}
+.rv-okline b{color:var(--ink)}
+@media(max-width:640px){.rv-row{grid-template-columns:110px 1fr 70px;gap:10px}.rv-chips{margin-left:0}.rv-headline{font-size:1.4rem}}
 </style>
 </head>
 <body>
@@ -237,7 +262,7 @@ body::before{background-image:radial-gradient(circle at 88% -6%,transparent 0 18
           <div id="app-title" style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
-            <span id="school-team" style="font-size:.7rem;color:var(--text-dim);font-weight:700"></span><span style="font-size:.7rem;color:var(--text-muted);font-weight:800">版號 2026-12-24 MUUUUU 風格版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+            <span id="school-team" style="font-size:.7rem;color:var(--text-dim);font-weight:700"></span><span style="font-size:.7rem;color:var(--text-muted);font-weight:800">版號 2026-12-24 MUUUUU 週報版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
           </div>
         </div>
       </div>
@@ -380,6 +405,8 @@ body::before{background-image:radial-gradient(circle at 88% -6%,transparent 0 18
         <div style="font-size:.9rem;font-weight:700">📄 本週設備使用週報</div>
         <button class="btn btn-ghost" onclick="copyReport()">📋 複製文字</button>
       </div>
+      <div id="report-visual"></div>
+      <div style="font-size:.72rem;letter-spacing:.22em;color:var(--text-muted);margin:36px 0 10px">文字版（複製貼上用）</div>
       <textarea id="report-ta" class="report-ta" readonly></textarea>
     </div>
   </div>
@@ -1312,52 +1339,91 @@ scales:{ x:{ max:100, ticks:Object.assign({}, tickCfg, {callback:v => v + '%'}),
 y:{ ticks:{ color:'#94a3b8', font:{size:11, family:'Noto Sans TC'}}, grid:gridCfg}}}
 });
 }
+function compressIds(ids){
+const sorted = ids.slice().sort((a,b) => a.localeCompare(b,'zh-Hant',{numeric:true}));
+const out = []; let run = [];
+function flush(){
+if(!run.length) return;
+if(run.length >= 3) out.push(run[0].id + '–' + run[run.length-1].id + '（' + run.length + ' 台）');
+else run.forEach(x => out.push(x.id));
+run = [];
+}
+sorted.forEach(function(id){
+const m = String(id).match(/^(.*?)(\d+)$/);
+if(!m){ flush(); out.push(id); return; }
+const item = {id:id, pre:m[1], num:parseInt(m[2],10)};
+if(run.length && (run[run.length-1].pre !== item.pre || item.num !== run[run.length-1].num + 1)) flush();
+run.push(item);
+});
+flush();
+return out;
+}
 function generateReport(mon, fri){
 const total = allDevices.length;
 const ok = allDevices.filter(d => d.isPass).length;
-const pct = total? Math.round(ok / total * 100): 0;
-let r = '【' + ((CONFIG.school && CONFIG.school.shortName) || '日南國小') + '設備使用週報】\n';
-r += '報告日期：' + new Date().toLocaleDateString('zh-TW') + '\n';
-r += '檢查週期：' + mon.toLocaleDateString('zh-TW') + ' (一) ～ ' + fri.toLocaleDateString('zh-TW') + ' (五)\n';
-r += '─'.repeat(52) + '\n\n📊 整體統計\n';
-r += ' 總台數：' + total + ' 台\n 本週活躍：' + ok + ' 台\n';
-r += ' 本週閒置：' + (total - ok) + ' 台\n 整體使用率：' + pct + '%\n\n';
-r += '─'.repeat(52) + '\n\n📋 各車與單位明細\n\n';
-GROUP_ORDER.forEach(g => {
-const d = groupData[g];
-if(!d || (!d.ok.length &&!d.idle.length)) return;
-const t = d.ok.length + d.idle.length;
-if(d.idle.length === 0){
-r += '✅ ' + g + '（' + t + ' 台）— 全部活躍 👏\n';
-} else {
-r += '⚠️ ' + g + '（' + t + ' 台）— 閒置 ' + d.idle.length + ' 台\n';
-r += ' 閒置設備：' + d.idle.slice().sort().join('、') + '\n';
+const idleTotal = total - ok;
+const pct = total ? Math.round(ok / total * 100) : 0;
+const groups = orderedGroupNames().map(function(g){
+const devs = allDevices.filter(d => d.group === g);
+const idle = devs.filter(d => !d.isPass);
+return {name:g, total:devs.length, ok:devs.length - idle.length, idle:idle,
+pct: devs.length ? Math.round((devs.length - idle.length) / devs.length * 100) : 0};
+}).filter(g => g.total > 0);
+const wholeIdle = groups.filter(g => g.idle.length === g.total && g.total > 1);
+const partial = groups.filter(g => g.idle.length > 0 && g.idle.length < g.total);
+const allOk = groups.filter(g => g.idle.length === 0);
+const staleList = allDevices.filter(isStale);
+const lowBattList = allDevices.filter(isLowBattery).sort((a,b) => a.battery - b.battery);
+const diskList = allDevices.filter(isDiskFull);
+const borrowList = allDevices.filter(d => d.cb && d.cb.notes);
+
+/* ---- 視覺版 ---- */
+const ringColor = pct >= 90 ? '#8A9B84' : (pct >= 70 ? '#E8862E' : '#D93A2B');
+let v = '<div class="rv-hero">' +
+'<div class="rv-ring" style="background:conic-gradient(' + ringColor + ' ' + (pct * 3.6) + 'deg,var(--surface3) 0)"><div class="rv-ring-in"><div class="rv-pct">' + pct + '%</div><div class="rv-pct-lbl">整體使用率</div></div></div>' +
+'<div><div class="rv-headline">' + total + ' 台設備，' + ok + ' 台本週有使用</div>' +
+'<div class="rv-sub">檢查週期 ' + mon.toLocaleDateString('zh-TW') + '（一）～ ' + fri.toLocaleDateString('zh-TW') + '（五）<br>' +
+(idleTotal ? '閒置 <b style="color:#B02A1D">' + idleTotal + ' 台</b>' : '全部活躍 👏') +
+(wholeIdle.length ? '，其中 ' + wholeIdle.map(g => '<b style="color:#B02A1D">' + escHtml(g.name) + '整組未使用</b>').join('、') : '') +
+(staleList.length ? '<br>📴 失聯超過 ' + cfgStaleHours() + ' 小時：<b style="color:#B02A1D">' + staleList.length + ' 台</b>' : '') +
+'</div></div></div>';
+wholeIdle.forEach(function(g){
+v += '<div class="rv-alert"><div class="rv-alert-title">🔴 ' + escHtml(g.name) + '：整組 ' + g.total + ' 台本週都沒使用</div>' +
+'<div style="font-size:.82rem;color:var(--text-dim);margin-top:6px">先確認是不是整車未開機／未充電，或本週課程未排到。編號：' + compressIds(g.idle.map(d => d.id)).join('、') + '</div></div>';
+});
+v += '<div class="section-title" style="margin-top:40px">各單位一覽</div>';
+groups.forEach(function(g){
+const cls = g.pct === 100 ? '' : (g.pct >= 70 ? 'warn' : 'bad');
+v += '<div class="rv-row"><div class="rv-group">' + escHtml(g.name) + '<small>' + g.total + ' 台</small></div>' +
+'<div class="rv-bar"><div class="rv-bar-fill ' + cls + '" style="width:' + g.pct + '%"></div></div>' +
+'<div class="rv-count">' + g.pct + '%<small>' + (g.idle.length ? '閒置 ' + g.idle.length + ' 台' : '全部活躍') + '</small></div></div>';
+if(g.idle.length && g.idle.length < g.total){
+v += '<div class="rv-chips">' + compressIds(g.idle.map(d => d.id)).map(function(x){
+return '<span class="rv-chip' + (g.pct >= 70 ? ' warn' : '') + '">' + escHtml(x) + '</span>';
+}).join('') + '</div>';
 }
 });
-const lowBattList = allDevices.filter(isLowBattery);
-if(lowBattList.length){
-r += '\n🔋 低電量設備（<' + cfgLow() + '%，共 ' + lowBattList.length + ' 台）\n';
-r += ' ' + lowBattList.slice().sort((a,b) => a.battery - b.battery).map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
+if(allOk.length){
+v += '<div class="rv-okline">✅ <b>全部活躍</b>：' + allOk.map(g => escHtml(g.name) + '（' + g.total + '）').join('、') + ' 👏</div>';
 }
-const staleList = allDevices.filter(isStale);
-if(staleList.length){
-r += '\n📴 失聯設備（超過 ' + cfgStaleHours() + ' 小時未回報，共 ' + staleList.length + ' 台）\n';
-r += ' ' + staleList.map(d => d.id).join('、') + '\n';
+const alerts = [];
+if(staleList.length) alerts.push('📴 失聯 ' + staleList.length + ' 台：' + compressIds(staleList.map(d => d.id)).join('、'));
+if(lowBattList.length) alerts.push('🔋 低電量 ' + lowBattList.length + ' 台：' + lowBattList.map(d => d.id + '（' + d.battery + '%）').join('、'));
+if(diskList.length) alerts.push('💾 磁碟快滿 ' + diskList.length + ' 台：' + diskList.map(d => d.id).join('、'));
+if(borrowList.length) alerts.push('📖 借用中 ' + borrowList.length + ' 台：' + borrowList.map(d => d.id).join('、'));
+if(alerts.length) v += '<div class="rv-okline">' + alerts.map(escHtml).join('<br>') + '</div>';
+document.getElementById('report-visual').innerHTML = v;
+
+/* ---- 文字版（精簡、編號壓縮） ---- */
+let r = '【' + ((CONFIG.school && CONFIG.school.shortName) || '日南國小') + '設備使用週報】' + mon.toLocaleDateString('zh-TW') + '～' + fri.toLocaleDateString('zh-TW') + '\n';
+r += '使用率 ' + pct + '%（' + ok + '/' + total + ' 台活躍，閒置 ' + idleTotal + ' 台）\n';
+wholeIdle.forEach(function(g){ r += '\n🔴 ' + g.name + '整組未使用（' + g.total + ' 台）：' + compressIds(g.idle.map(d => d.id)).join('、') + '\n'; });
+if(partial.length){
+r += '\n🟠 部分閒置\n';
+partial.forEach(function(g){ r += '・' + g.name + ' ' + g.pct + '%（閒置 ' + g.idle.length + '/' + g.total + '）：' + compressIds(g.idle.map(d => d.id)).join('、') + '\n'; });
 }
-const nightList = allDevices.filter(isNightNotFull);
-if(nightList.length){
-r += '\n夜 夜間未充飽（夜間回報電量 <' + cfgNightFull() + '%，共 ' + nightList.length + ' 台）\n';
-r += ' ' + nightList.map(d => d.id + '（' + d.battery + '%）').join('、') + '\n';
-}
-const diskList = allDevices.filter(isDiskFull);
-if(diskList.length){
-r += '\n💾 磁碟快滿（>85%，共 ' + diskList.length + ' 台）\n';
-r += ' ' + diskList.slice().sort((a,b) => b.cb.disk.pct - a.cb.disk.pct).map(d => d.id + '（' + d.cb.disk.pct + '%）').join('、') + '\n';
-}
-const borrowList = allDevices.filter(d => d.cb && d.cb.notes);
-if(borrowList.length){
-r += '\n📖 借用中（共 ' + borrowList.length + ' 台）：' + borrowList.map(d => d.id).join('、') + '\n';
-}
+if(allOk.length) r += '\n✅ 全部活躍：' + allOk.map(g => g.name + '（' + g.total + '）').join('、') + '\n';
+if(alerts.length) r += '\n' + alerts.join('\n') + '\n';
 document.getElementById('report-ta').value = r;
 }
 function copyReport(){
