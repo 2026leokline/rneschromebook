@@ -258,6 +258,29 @@ body::before{background-image:radial-gradient(circle at 88% -6%,transparent 0 18
 .rv-date{font-size:.85rem;color:var(--text-muted);margin:10px 0 28px}
 .rv-foot{margin-top:32px;padding-top:18px;border-top:1px solid var(--hair);font-size:.75rem;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 @media(max-width:640px){#report-visual{padding:26px 20px}.rv-main-title{font-size:1.7rem}}
+/* MUUUUU 實站校正：暖灰底 #EFEFED、白卡片、深青錨點 #335C6B、框架退後內容出色 */
+:root{--bg:#EFEFED;--bg2:#F5F5F2;--surface:#FFFFFF;--surface2:#FFFFFF;--surface3:#E4E4DF;--border:#D8D8D2;--border2:#C4C4BC;--accent:#335C6B;--accent2:#7A8B8F;--ink:#335C6B;--hair:#D8D8D2;--text:#222222;--text-dim:#4A4A46;--text-muted:#7C7C74}
+body::before{display:none}
+.topbar{background:rgba(239,239,237,.94);border-top:2px dotted #B9B9B0}
+.logo-icon{background:#335C6B;border-radius:10px}
+.tab-btn.active{background:#335C6B;color:#fff}
+.stat-grid{margin:20px 0 24px}
+.stat-num{font-size:3.2rem;color:#222}
+.upload-zone{background:#fff;border:2px dotted #B9B9B0;border-radius:16px;padding:3rem 2rem}
+.upload-zone:hover,.upload-zone.drag-active{border-color:#335C6B}
+.upload-icon{width:72px;height:72px;border:1px solid #335C6B;color:#335C6B}
+.btn-primary{background:#335C6B}
+.btn-primary:hover{background:#264652}
+.section-title{font-size:1.6rem;margin:36px 0 6px;color:#222}
+.rate-card,.summary-card,.cart-section,.patrol-card,.rule-card{background:#fff;border:1px solid #D8D8D2;border-radius:12px;padding:20px;margin-bottom:16px}
+.summary-grid{gap:14px}
+.device-card{background:#fff;border:1px solid #D8D8D2;border-radius:12px}
+.device-card .dc-id{border-color:#222;color:#222;font-size:1.3rem}
+.device-card.st-ok{background:#fff}
+#report-visual{background:#fff;border:1px solid #D8D8D2}
+.rv-ring-in{background:#fff}
+.rv-date{display:inline-block;border:1px solid #B9B9B0;border-radius:999px;padding:4px 16px}
+.week-badge{border-radius:999px}
 </style>
 </head>
 <body>
@@ -271,7 +294,7 @@ body::before{background-image:radial-gradient(circle at 88% -6%,transparent 0 18
           <div id="app-title" style="font-size:1.1rem;font-weight:900">日南國小 設備分析助手</div>
           <div class="flex items-center gap-2 mt-1 flex-wrap">
             <span class="week-badge">📅 <span id="week-txt">計算中...</span></span>
-            <span id="school-team" style="font-size:.7rem;color:var(--text-dim);font-weight:700"></span><span style="font-size:.7rem;color:var(--text-muted);font-weight:800">版號 2026-12-24 MUUUUU 截圖週報版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
+            <span id="school-team" style="font-size:.7rem;color:var(--text-dim);font-weight:700"></span><span style="font-size:.7rem;color:var(--text-muted);font-weight:800">版號 2026-12-24 MUUUUU 實站校正版</span><span style="font-size:.7rem;color:var(--text-muted)">已自定優先規則 <b id="def-count" style="color:var(--text-dim)">0</b> 台設備</span>
           </div>
         </div>
       </div>
